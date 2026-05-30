@@ -131,7 +131,11 @@ def _deduplicate_it(itm: dict[str, Any], timestamp: Decimal, str_itm: str) -> bo
             id_1 = f"""{cmd}${data["update_time"]}${msg_id}"""
         case "WEALTH_NOTIFY":
             id_1 = f"""{cmd}${data["info"]["send_time"]}${msg_id}"""
-        case "WIDGET_GIFT_STAR_PROCESS":
+        case "POPULARITY_STATUS_CHANGE":
+            id_1 = f"""{cmd}${timestamp}"""
+        case "GIFT_COMBO":
+            id_1 = f"""{cmd}${data["timestamp"]}${data["batch_combo_id"]}${msg_id}"""
+        case "WIDGET_GIFT_STAR_PROCESS" | "WIDGET_GIFT_STAR_PROCESS_V2":
             return False
             id_1 = f"""{cmd}${data["version"]}${msg_id}"""
         case "SHOPPING_BUBBLES_STYLE":

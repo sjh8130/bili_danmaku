@@ -1,6 +1,7 @@
 import contextlib
 import json
 import os
+import re
 import ssl
 import sys
 import time
@@ -18,7 +19,7 @@ ssl._create_default_https_context = ssl._create_unverified_context  # noqa: SLF0
 requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]
 config = json.loads(open("config.json", encoding="utf-8").read())  # noqa: PTH123, SIM115
 _A = {"User-Agent": config["ua"], "Connection": "keep-alive", "Accept-Encoding": config["ae"]}
-_BF = config["bar_format"]
+_M = config["bar_format"]
 _B = b'{"code":0,"message":"0","ttl":1,"data":{"suit_items":null,"fan_user":{"mid":0,"nickname":"","avatar":""},"unlock_items":null,"activity_entrance":null}}'
 _C = b'{"code":-500,"message":"\xe6\x9c\x8d\xe5\x8a\xa1\xe5\x99\xa8\xe9\x94\x99\xe8\xaf\xaf","ttl":1,"data":{"suit_items":null,"fan_user":{"mid":0,"nickname":"","avatar":""},"unlock_items":null,"activity_entrance":null}}'
 _D = b'{"code":0,"message":"OK","ttl":1,"data":{"suit_items":null,"fan_user":{"mid":0,"nickname":"","avatar":""},"unlock_items":null,"activity_entrance":null}}'
@@ -34,6 +35,10 @@ Properties = dict[str, str]
 TRASH: str = "🗑"
 IDCSV: str = BP + "ids.csv"
 z: set = set(config["z"])
+_R = r"http(s)?://(upos-(hz|sz|tribe)-(mirror|static|estg)(08c|cos|ctos|ali|oss|bd|hw|akam)?(b)?(-cmask)?|data|bvc|(c|d)\d+--(p\d+--)?(cn|ov|tf)-gotcha\d+|cn-[a-z]+-(cm|ct|cc|fx|se|gd|cu|eq|ix|wasu)(-v)?-\d+)\.(bilivideo\.com|akamaized\.net)"
+_S = r"\?e=[0-9a-zA-Z_=]{70,}(&|\\u0026)uipk=\d+(&|\\u0026)nbs=\d+(&|\\u0026)deadline=\d+(&|\\u0026)gen=playurlv2(&|\\u0026)os=(08c|cos|ctos|ali|upos|bd|hw|akam)(b)?(bv)?(&|\\u0026)oi=\d+(&|\\u0026)trid=[0-9a-fA-F]{31,33}(&|\\u0026)mid=\d+(&|\\u0026)platform=html5(&|\\u0026)(og=(08c|cos|ctos|ali|oss|bd|hw|akam)(&|\\u0026))?upsig=[0-9a-f]{32}(&|\\u0026)uparams=e,uipk,nbs,deadline,gen,os,oi,trid,mid,platform(,og)?((&|\\u0026)hdnts=exp=\d+~hmac=[0-9a-f]+)?(&|\\u0026)bvc=vod(&|\\u0026)nettype=\d+(&|\\u0026)orderid=\d,\d(&|\\u0026)logo=\d+(&|\\u0026)f=B_0_0"
+_O: re.Pattern[str] = re.compile(_R)
+_Q: re.Pattern[str] = re.compile(_S)
 
 
 class SuitItems(TypedDict):
@@ -91,6 +96,15 @@ class X1(TypedDict):
     fan_user: FanUser
     unlock_items: int
     activity_entrance: int
+
+
+def _T(d: Properties) -> None:
+    if "bilivideo" not in d.get("head_myself_mp4_bg", "") and "bilivideo" not in d.get("head_myself_mp4_bg", ""):
+        return
+    for s in ["head_myself_mp4_bg", "head_myself_mp4_bg_list"]:
+        if s in d:
+            fs = _O.sub("__bilivideo__", d[s])
+            d[s] = _Q.sub("", fs)
 
 
 def _E(b: requests.Session, d: int | str) -> bytes:
@@ -230,6 +244,10 @@ def _H(a: int, item: X1) -> bool:
         case 6:
             d = _F
             f = f"\\PART_6_main\\{a}.json"
+            if S in item and "skin" in item[S]:
+                for xx in item[S]["skin"]:
+                    if "head_myself_mp4_bg" in xx[P] or "head_myself_mp4_bg_list" in xx[P]:
+                        _T(xx[P])
         case 7:
             f = "PART_7_空间背景.jsonl"
         case 8:
@@ -260,13 +278,37 @@ def _H(a: int, item: X1) -> bool:
     del_keys(item, "addable", operator=OPR.ANY)
     del_keys(item, "associate_words", "")
     del_keys(item, "associate", operator=OPR.ANY)
+    del_keys(item, "biz", "")
     del_keys(item, "current_activity", operator=OPR.ANY)
     del_keys(item, "current_sources", operator=OPR.ANY)
+    del_keys(item, "desc", "")
+    del_keys(item, "fan_share_image", "")
     del_keys(item, "fan_user", _EMPTY_FAN_USER, recursive=False)
     del_keys(item, "finish_sources", None)
+    del_keys(item, "first_up", operator=OPR.ANY)
+    del_keys(item, "grant_time", "")
     del_keys(item, "gray_rule_type", operator=OPR.ANY)
     del_keys(item, "gray_rule", operator=OPR.ANY)
+    del_keys(item, "head_myself_mp4_bg", "")
+    del_keys(item, "head_myself_squared_bg", "")
     del_keys(item, "hot", operator=OPR.ANY)
+    del_keys(item, "image_bright", "")
+    del_keys(item, "image_cover_color", "")
+    del_keys(item, "image_cover", "")
+    del_keys(item, "image_dim", "")
+    del_keys(item, "image_enhance_frame", "")
+    del_keys(item, "image_enhance", "")
+    del_keys(item, "image_gif", "")
+    del_keys(item, "image_preview_big", "")
+    del_keys(item, "image_preview_small", "")
+    del_keys(item, "image1_landscape", "")
+    del_keys(item, "image1_portrait", "")
+    del_keys(item, "image2_landscape", "")
+    del_keys(item, "image2_portrait", "")
+    del_keys(item, "image3_landscape", "")
+    del_keys(item, "image3_portrait", "")
+    del_keys(item, "image4_landscape", "")
+    del_keys(item, "image4_portrait", "")
     del_keys(item, "is_hide", operator=OPR.ANY)
     del_keys(item, "is_symbol", operator=OPR.ANY)
     del_keys(item, "item_stock_surplus", operator=OPR.ANY)
@@ -277,6 +319,8 @@ def _H(a: int, item: X1) -> bool:
     del_keys(item, "open_platform_vip_discount", operator=OPR.ANY)
     del_keys(item, "permanent", operator=OPR.ANY)
     del_keys(item, "preview", operator=OPR.ANY)
+    del_keys(item, "price_bp", "")
+    del_keys(item, "price_coin", "")
     del_keys(item, "rank_investor_show", operator=OPR.ANY)
     del_keys(item, "realname_auth", operator=OPR.ANY)
     del_keys(item, "recently_used", operator=OPR.ANY)
@@ -289,11 +333,31 @@ def _H(a: int, item: X1) -> bool:
     del_keys(item, "sale_quantity_limit", operator=OPR.ANY)
     del_keys(item, "sale_reserve_switch", operator=OPR.ANY)
     del_keys(item, "sale_surplus", operator=OPR.ANY)
+    del_keys(item, "sale_time_begin", operator=OPR.ANY)
     del_keys(item, "sale_time_end", 0, OPR.LEQ)
     del_keys(item, "sale_time_end", operator=OPR.ANY, recursive=False)
+    del_keys(item, "sale_time_end", operator=OPR.ANY)
     del_keys(item, "sales_mode", 0)
     del_keys(item, "setting_pannel_not_show", operator=OPR.ANY)
     del_keys(item, "sortable", operator=OPR.ANY)
+    del_keys(item, "space_1_mp4_horizontal", "")
+    del_keys(item, "space_1_mp4_vertical", "")
+    del_keys(item, "space_2_mp4_horizontal", "")
+    del_keys(item, "space_2_mp4_vertical", "")
+    del_keys(item, "space_3_mp4_horizontal", "")
+    del_keys(item, "space_3_mp4_vertical", "")
+    del_keys(item, "space_4_mp4_horizontal", "")
+    del_keys(item, "space_4_mp4_vertical", "")
+    del_keys(item, "space_5_mp4_horizontal", "")
+    del_keys(item, "space_5_mp4_vertical", "")
+    del_keys(item, "space_6_mp4_horizontal", "")
+    del_keys(item, "space_6_mp4_vertical", "")
+    del_keys(item, "space_7_mp4_horizontal", "")
+    del_keys(item, "space_7_mp4_vertical", "")
+    del_keys(item, "space_8_mp4_horizontal", "")
+    del_keys(item, "space_8_mp4_vertical", "")
+    del_keys(item, "space_9_mp4_horizontal", "")
+    del_keys(item, "space_9_mp4_vertical", "")
     del_keys(item, "state", operator=OPR.ANY)
     del_keys(item, "suit_item_id", 0)
     del_keys(item, "tab_id", 0)
@@ -316,30 +380,36 @@ def _H(a: int, item: X1) -> bool:
 
 def _I(a: str) -> None:
     b = set(_K())
-    c = 1.2
+    c = 1.1
     d = 100
     skip_1 = range(7000, 23300)
     match a:
-        case "2":
+        case "00":
+            d = 1
+            e = 1
+            f = 9999
+        case "0":
+            d = 1
+            e = 75800
+            f = 76000
+        case "1":
             e = 100000001
             f = 140000001
-        case "3":
+        case "2":
             e = 200000001
             e = 232434101
             f = 250000001
-        case "4":
+        case "3":
             e = 300000001
             e = 336000001
             f = 337000001
-        case "5":
+        case "4":
             e = 400000001
-            e = 407000001
-            f = 409000001
-        case "0" | "1" | _:
-            d = 1
-            e = 75500
-            f = 76000
-    with requests.Session() as g, tqdm(total=int((f - e) / d) + 1, initial=0, bar_format=_BF) as h:
+            e = 412000001
+            f = 414000001
+        case _:
+            raise ValueError
+    with requests.Session() as g, tqdm(total=int((f - e) / d) + 1, initial=0, bar_format=_M) as h:
         for i in range(e, f + d, d):
             h.update()
             if i in b:
@@ -367,31 +437,30 @@ def _I(a: str) -> None:
 def _N(j: str) -> None:
     a = _K()
     match j:
-        case "0":
+        case "00":
             k = range(1, 9999)
             m = 4424
-        case "2":
-            k = range(100000000, 199999999)
-            m = 1722
-        case "3":
-            k = range(200000000, 299999999)
-            m = 1069
-        case "4":
-            k = range(300000000, 399999999)
-            m = 550
-        case "5":
-            k = range(400000000, 499999999)
-            m = 80
-        case "1":
+        case "0":
             k = range(10000, 100000000 - 1)
             m = 30000
+        case "1":
+            k = range(100000000, 199999999)
+            m = 1722
+        case "2":
+            k = range(200000000, 299999999)
+            m = 1069
+        case "3":
+            k = range(300000000, 399999999)
+            m = 540
+        case "4":
+            k = range(400000000, 499999999)
+            m = 150
         case _:
-            k = range(2**32)
-            m = len(a) - 660
+            raise ValueError
     h: list[int] = json.loads(open(BP + f"{TRASH}.json", encoding="utf-8").read())  # noqa: PTH123, SIM115
     h = []
     b = 1
-    with requests.Session() as c, tqdm(total=m, initial=0, bar_format=_BF) as d:
+    with requests.Session() as c, tqdm(total=m, initial=0, bar_format=_M) as d:
         for g in a:
             # g += 1
             if g not in k:
@@ -478,9 +547,9 @@ def _K() -> list[int]:
 
 if __name__ == "__main__":
     try:
-        if len(sys.argv) > 2 and sys.argv[1] not in {"0", "1", "2", "3", "4", "5", "U", "u", "X", "x"}:
+        if len(sys.argv) > 2 and sys.argv[1] not in {"0", "00", "1", "2", "3", "4", "5", "U", "u", "X", "x"}:
             _J()
-        elif sys.argv[1] in {"0", "1", "2", "3", "4", "5"}:
+        elif sys.argv[1] in {"0", "00", "1", "2", "3", "4", "5"}:
             _I(sys.argv[1])
         elif sys.argv[1] in "Uu":
             _N(sys.argv[2])

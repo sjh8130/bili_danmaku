@@ -71,7 +71,7 @@ def _del_keys(d: dict[Any, Any], k: str, v: Any, o: OPR) -> None:
 
 
 def _del_keys_prep(d: dict[Any, Any], k: str, v: Any, o: OPR, cmd: str = "", dep: int = 0) -> None:  # noqa: ARG001
-    cmd = d["cmd"] if cmd == "" else cmd  # noqa: PLC1901
+    cmd = d["cmd"] if cmd == "" else cmd
     # print("_del_keys_prep", cmd)
     for key_1 in d:  # noqa: PLC0206
         if isinstance(d[key_1], dict):

@@ -10,7 +10,7 @@ import requests
 from loguru import logger
 
 log = logger.bind(user="NFT")
-ssl._create_default_https_context = ssl._create_unverified_context  # noqa: S323, SLF001
+ssl._create_default_https_context = ssl._create_unverified_context  # noqa: SLF001
 requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]
 config = json.loads(Path("..\\config.json").read_text(encoding="utf-8"))
 URL: str = config["nft"]["url"]

@@ -38,22 +38,23 @@ class OPR(IntEnum):
 
 
 def sort_str_list(s: str, /) -> str:
-    """Example: `'1,3,2,4,5'` -> `'1,2,3,4,5'`"""  # noqa: D401
+    """Example: `'1,3,2,4,5'` -> `'1,2,3,4,5'`"""
     if s == "":
         return ""
     if s.count(",") == 0:
         return s
-    a = json.loads(f"[{s}]")
+    a: list[int] = [int(item.strip()) for item in s.split(",")]
     b = sorted(set(a))
     return ",".join(str(c) for c in b)
 
 
-def sort_list_dict(ld: Sequence[Mapping[str, Any]], k1: str = "item_id", k2: str = "name") -> Sequence[Mapping[Any, Any]]:
+def sort_list_dict(ld: Sequence[Mapping[str, _T2]], k1: str = "item_id", k2: str = "name") -> Sequence[Mapping[str, _T2]]:
+    invalid_values = {0, "0"}
     list_temp = [json.loads(i2) for i2 in sorted(json.dumps(item) for item in ld)]
-    items_with_k1 = [item for item in list_temp if item[k1] not in {0, "0"}]
-    items_with_k2 = [item for item in list_temp if item[k1] in {0, "0"}]
-    items_with_k1.sort(key=lambda x: x[k1])
-    items_with_k2.sort(key=lambda x: x[k2])
+    items_with_k1 = [item for item in list_temp if item[k1] not in invalid_values]
+    items_with_k2 = [item for item in list_temp if item[k1] in invalid_values]
+    items_with_k1.sort(key=operator.itemgetter(k1))
+    items_with_k2.sort(key=operator.itemgetter(k2))
     ld[:] = items_with_k1 + items_with_k2  # pyright: ignore[reportIndexIssue]
     return items_with_k1 + items_with_k2
 
@@ -67,13 +68,16 @@ def sort_p6_emoji(ld: list[Mapping[Any, Any]], /) -> list[Mapping[Any, Any]]:
 
 
 def sort_lc(ld: list[_T], key: str = "id", reverse: bool = False) -> list[_T]:
-    """Sort lict[class] with `class.{key}`"""
-    ld.sort(key=lambda x: getattr(x, key), reverse=reverse)
+    """Sort list[class] with `class.{key}`"""
+    if key.startswith("_"):
+        raise ValueError(f"Security Alert: Accessing private attribute '{key}' is not allowed.")
+    getter = operator.attrgetter(key)
+    ld.sort(key=getter, reverse=reverse)
     return ld
 
 
 def sort_ld(ld: list[dict[_T, _T2]], key: str = "id", reverse: bool = False) -> list[dict[_T, _T2]]:
-    """Sort lict[dict] with `dict[key]`"""
+    """Sort list[dict] with `dict[key]`"""
     ld.sort(key=operator.itemgetter(key), reverse=reverse)
     return ld
 

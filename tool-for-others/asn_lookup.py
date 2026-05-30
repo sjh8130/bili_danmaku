@@ -487,7 +487,7 @@ def _process_file(file_name: Path) -> None:
                 continue
             if line[1] in {"afrinic", "apnic", "arin", "iana", "lacnic", "ripe-ncc", "ripencc"}:
                 continue
-            region = "XX" if line[1] == "" else line[1]  # noqa: PLC1901
+            region = "XX" if line[1] == "" else line[1]
             if line[5] == "summary":
                 continue
             if line[3] in {"", "\t"}:
@@ -568,10 +568,10 @@ def _ip_in_range(ip: str, ipr: str) -> bool:
     try:
         ip_network: ipaddress.IPv4Network | ipaddress.IPv6Network = ipaddress.ip_network(ipr, strict=False)
         ip_address: ipaddress.IPv4Address | ipaddress.IPv6Address = ipaddress.ip_address(ip)
-        return ip_address in ip_network
     except ValueError:
         return False
-
+    else:
+        return ip_address in ip_network
 
 def _ip_in_custom_range(ip: str, ip_range: str) -> bool:
     if ":" in ip or "/" in ip:

@@ -60,7 +60,7 @@ def json2XML(this: dict[str, Any]) -> str:
     mid_hash = this.get("midHash", this.get("uhash", "ffffffff"))
     # content 7
     content = this.get("content", this.get("text", ""))
-    if content == "":  # noqa: PLC1901
+    if content == "":
         return ""
     content = escape_html(content)
     # send_time 8
@@ -73,4 +73,4 @@ def json2XML(this: dict[str, Any]) -> str:
 
 
 def escape_html(s: str) -> str:
-    return s if s == "" else s.replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;").replace("&", "&amp;").strip()  # noqa: PLC1901
+    return s if s == "" else s.replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;").replace("&", "&amp;").strip()

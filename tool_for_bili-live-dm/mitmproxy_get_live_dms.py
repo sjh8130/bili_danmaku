@@ -138,7 +138,7 @@ def decode_blc(data: bytes) -> list[str]:
     return lst
 
 
-def _main(f) -> None:
+def _main(f: str) -> None:
     with open(f, "rb") as logfile:
         freader = io.FlowReader(logfile)
         try:

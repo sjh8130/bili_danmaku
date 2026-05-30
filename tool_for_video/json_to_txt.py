@@ -45,7 +45,7 @@ class FFProbeFilePackets:
     size: int
     stream_index: int
 
-    def __init__(self, **d) -> None:
+    def __init__(self, d: TYP_FFProbeFile) -> None:
         self.codec_type = d.get("codec_type", "")
         self.data_hash = d.get("data_hash", "")
         self.dts = int(d.get("dts", -1))
@@ -66,12 +66,12 @@ class FFProbeFile:
     def __init__(self, packet_list: TYP_FFProbeFile) -> None:
         if packet_list is None:
             self.packets = []
-        self.packets = [FFProbeFilePackets(**d) for d in packet_list.get("packets")]
+        self.packets = [FFProbeFilePackets(d) for d in packet_list.get("packets")]  # pyright: ignore[reportArgumentType]
 
     def __len__(self) -> int:
         return len(self.packets)
 
-    def __getitem__(self, *args, **kwargs) -> FFProbeFilePackets:
+    def __getitem__(self, *args, **kwargs) -> FFProbeFilePackets:  # noqa: ANN002
         return self.packets.__getitem__(*args, **kwargs)
 
 

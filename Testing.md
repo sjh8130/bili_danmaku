@@ -666,7 +666,7 @@ posY_2 = Math.round(posY / 375 * 100)
 | POPULARITY_RED_POCKET_V2_START		| [✅](#POPULARITY_RED_POCKET_START)			| 人气红包 抽奖开始 |
 | POPULARITY_RED_POCKET_V2_WINNER_LIST	| [✅](#POPULARITY_RED_POCKET_WINNER_LIST)	| 人气红包 抽奖结果 |
 | POPULARITY_RED_POCKET_WINNER_LIST		| [✅](#POPULARITY_RED_POCKET_WINNER_LIST)	| 人气红包 抽奖结果 |
-| POPULARITY_STATUS_CHANGE				| [❌](#POPULARITY_STATUS_CHANGE)			| |
+| POPULARITY_STATUS_CHANGE				| [✅](#POPULARITY_STATUS_CHANGE)			| |
 | PREPARING								| [✅](#PREPARING)							| 结束直播 |
 | PROGRAM_CHANGE						| [✅](#PROGRAM_CHANGE)						| |
 | RADIO_BACKGROUND						| [✅](#RADIO_BACKGROUND)					| |
@@ -775,6 +775,7 @@ posY_2 = Math.round(posY / 375 * 100)
 | WIDGET_BANNER							| [✅](#WIDGET_BANNER)						| |
 | WIDGET_GIFT_STAR_KNIGHT				| [❌](#WIDGET_GIFT_STAR_KNIGHT)				| |
 | WIDGET_GIFT_STAR_PROCESS				| [✅](#WIDGET_GIFT_STAR_PROCESS)			| 礼物星球 |
+| WIDGET_GIFT_STAR_PROCESS_V2			| [✅](#WIDGET_GIFT_STAR_PROCESS)			| 礼物星球 |
 | WIDGET_WISH_INFO						| [✅](#WIDGET_WISH_INFO)					| 礼物星球 |
 | WIDGET_WISH_INFO_V2					| [✅](#WIDGET_WISH_INFO)					| 礼物星球 |
 | WIDGET_WISH_LIST						| [✅](#WIDGET_WISH_LIST)					| |
@@ -3250,6 +3251,7 @@ timestamp: N×5
 		"level_info":{"star_name":"礼物星球","level_tip":"成就Ⅰ","level_img":"https://__LB__/bfs/live/a43790d946829348ee506911f8b5a2a752c6de8e.png","level_id":1}
 	}
 }
+{"cmd":"WIDGET_GIFT_STAR_PROCESS_V2","data":{"name":"礼物星球","cur_num":2,"total_num":10,"version":1777805004991}}
 ```
 ----
 ### LIVE_INTERACTIVE_GAME
@@ -4342,7 +4344,7 @@ enc_sender_uid = str(binascii.b2a_hex(bytes(str(sender_uid),"ascii")),"ascii")+"
 文档更新：2024-xx-xx  
 | key		| type	| value	|
 |-|-|-|
-| cmd		| str	| "ACTIVITY_BANNER_CHANGE/ACTIVITY_BANNER_CHANGE_V2" |
+| cmd		| str	| "ACTIVITY_BANNER_CHANGE" / "ACTIVITY_BANNER_CHANGE_V2" |
 | data		| obj	| |
 #### ACTIVITY_BANNER_CHANGE__data
 | key		| type		| value	| 备注 |
@@ -6704,6 +6706,22 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 | data		| xxx	| |
 ```json
 {"cmd":"EFFECT_DANMAKU_MSG","data":{"goods_info":{"action":"投喂","img":"https://s1.hdslb.com/bfs/live/e818c073031f123af8351bc9f3371bb5a26cdfe7.png","name":"一见钟情","num":"x1","prefix":"并且留言：","text":"xxxxxx"},"sender_uinfo":{"base":{"face":"https://i1.hdslb.com/bfs/face/xxx.jpg","name":"xxx","origin_info":{"face":"https://i1.hdslb.com/bfs/face/xxx.jpg","name":"xxx"}},"guard":{"expired_str":"2026-02-xx 23:59:59","level":1},"medal":{"guard_icon":"https://i0.hdslb.com/bfs/live/bf4f5ea4b54ca7bb358dec4e6c4afcc300c12eb9.png","guard_level":1,"is_light":1,"level":111,"name":"yyy","ruid":1111,"score":111},"uid":34,"wealth":{"dm_icon_key":"ChronosWealth_4.png","level":41}}},"msg_id":"xxx:1000:1000","p_is_ack":true,"p_msg_type":1,"send_time":111}
+```
+---
+### POPULARITY_STATUS_CHANGE
+[TOP](#直播弹幕)  
+文档更新：2026-05-01  
+| key		| type	| value	|
+|-|-|-|
+| cmd		| str	| "POPULARITY_STATUS_CHANGE" |
+| data		| obj	| |
+#### POPULARITY_STATUS_CHANGE__data
+| key		| type	| value	|
+|-|-|-|
+| popularity_start	| bool	| |
+```json
+{"cmd":"POPULARITY_STATUS_CHANGE","data":{"popularity_start":false}}
+{"cmd":"POPULARITY_STATUS_CHANGE","data":{"popularity_start":true}}
 ```
 ---
 ### XXXXXXXXXXXX

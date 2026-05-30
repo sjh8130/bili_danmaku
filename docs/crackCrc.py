@@ -263,7 +263,7 @@ crc_table = [
 ]
 
 
-def crc32(string: str) -> int:
+def crc32(string: int) -> int:
     crcstart = 0xFFFFFFFF
     for i in range(len(str(string))):
         index = (crcstart ^ ord(str(string)[i])) & 255
@@ -279,14 +279,14 @@ def crc32_last_index(string: str) -> int:
     return index  # pyright: ignore[reportPossiblyUnboundVariable]
 
 
-def get_crc_index(t) -> int:
+def get_crc_index(t: int) -> int:
     for i in range(256):
         if crc_table[i] >> 24 == t:
             return i
     return -1
 
 
-def deep_check(i: int, index) -> list[int] | list[Any]:
+def deep_check(i: int, index: list[int]) -> list[int] | list[Any]:
     string = ""
     tc = 0x00
     hashcode = crc32(i)

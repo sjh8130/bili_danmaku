@@ -11,7 +11,7 @@ import bs4
 import requests
 from loguru import logger
 
-ssl._create_default_https_context = ssl._create_unverified_context  # noqa: S323, SLF001
+ssl._create_default_https_context = ssl._create_unverified_context  # noqa: SLF001
 requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]
 with open("../config.json", encoding="utf-8") as fp:
     config = json.load(fp)

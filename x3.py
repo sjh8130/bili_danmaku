@@ -134,7 +134,7 @@ def _L(*, j: bool = False) -> None:
         k = int(sys.argv[2])
     except IndexError:
         k = 0
-    c: int = 9600 if not j else k or 1
+    c: int = 9800 if not j else k or 1
     d = 10000
     y = range(2450, 3200)
     z = range(6000, 6800)
