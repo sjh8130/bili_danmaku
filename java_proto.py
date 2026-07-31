@@ -206,11 +206,11 @@ def process(data: list[str]) -> None:
             elif strs[:3] == ["private", "static", "volatile"] and strs[3].startswith("MethodDescriptor"):
                 list_2.append([*strs[3][17:-1].split(","), strs[4][3:-6]])
     if msg_type == MsgType.message:
-        final_str.append(f"\n//\n{MsgType.message} {msg_name} \x7b\n{combine_msg(list_1, list_2)}\x7d\n")
+        final_str.append(f"\n//\n{MsgType.message} {msg_name} \x7b\n{combine_msg(list_1, list_2)}\x7d\n")  # ty:ignore[invalid-argument-type]
     elif msg_type == MsgType.enum:
-        final_str.append(f"\n//\n{MsgType.enum} {msg_name} \x7b\n{combine_enum(list_1)}\x7d\n")
+        final_str.append(f"\n//\n{MsgType.enum} {msg_name} \x7b\n{combine_enum(list_1)}\x7d\n")  # ty:ignore[invalid-argument-type]
     elif msg_type == MsgType.service:
-        final_str.append(f"\n//\n{MsgType.service} {msg_name} \x7b{combine_rpc(list_1, list_2)}\n\x7d\n")
+        final_str.append(f"\n//\n{MsgType.service} {msg_name} \x7b{combine_rpc(list_1, list_2)}\n\x7d\n")  # ty:ignore[invalid-argument-type]
     if final_str:
         fs = "".join(final_str)
         print(fs)

@@ -1,3 +1,4 @@
+from typing import Any
 import contextlib
 from dataclasses import dataclass
 
@@ -131,8 +132,8 @@ class result:
         return dd[self.enc] < dd[other.enc]
 
 
-def safe_print(*valuse, sep=" ", end="\n", file=None, flush=False) -> None:  # noqa: ANN001
-    for v in valuse:
+def safe_print(*values: tuple[Any, ...], sep=" ", end="\n", file=None, flush=False) -> None:  # ruff:ignore[missing-type-function-argument]
+    for v in values:
         s = str(v).replace("\x00", "\\x00")
         s = s.replace("\x01", "\\x01")
         s = s.replace("\x02", "\\x02")
@@ -165,7 +166,7 @@ def safe_print(*valuse, sep=" ", end="\n", file=None, flush=False) -> None:  # n
         s = s.replace("\x1d", "\\x1d")
         s = s.replace("\x1e", "\\x1e")
         s = s.replace("\x1f", "\\x1f")
-        print(s, sep=sep, end=end, file=file, flush=flush)  # noqa: FURB105
+        print(s, sep=sep, end=end, file=file, flush=flush)  # ruff:ignore[print-empty-string]
 
 
 def guess_encoding(inn: str) -> set[result]:

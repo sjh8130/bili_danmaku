@@ -7,7 +7,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 
 import livedm_keys_counter_lib
 from tqdm import tqdm

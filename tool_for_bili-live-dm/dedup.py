@@ -1,6 +1,5 @@
 import binascii
 import contextlib
-import gc
 import json
 import sys
 import time
@@ -15,7 +14,7 @@ from tqdm import tqdm
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 
 _E_MD5 = "d41d8cd98f00b204e9800998ecf8427e"
 _logger = logger.bind(user="deduplicate jsonl")
@@ -71,20 +70,20 @@ def _deduplicate_it(itm: dict[str, Any], timestamp: Decimal, str_itm: str) -> bo
             if not (itm["info"][2][1] == 0 and check_username(itm["info"][2][0])):
                 id_2 = f"""{cmd}${itm["info"][0][7]}${itm["info"][0][4]}${itm["info"][0][5]}${itm["info"][9]["ct"]}${itm["info"][9]["ts"]}$0${(itm["info"][2][1][0] + "***") if itm["info"][2][1] else ""}${dm_id_str}${msg_id}"""
         case "INTERACT_WORD":
-            id_1 = f"""{cmd}${data["roomid"]}${data["score"]}${data["timestamp"]}${data["trigger_time"]}${data.get("uid", 0)}${data["uname"]}${msg_id}"""
+            id_1 = f"""{cmd}${data["roomid"]}${data["score"]}${data["timestamp"]}${data["trigger_time"]}${data.get("uid", 0)}${data.get("uname", "")}${msg_id}"""
             if not (data.get("uid", 0) == 0 and check_username(data["uname"])):
                 with contextlib.suppress(IndexError):
-                    id_2 = f"""{cmd}${data["roomid"]}${data["score"]}${data["timestamp"]}${data["trigger_time"]}$0${data["uname"][0]}***${msg_id}"""
+                    id_2 = f"""{cmd}${data["roomid"]}${data["score"]}${data["timestamp"]}${data["trigger_time"]}$0${data.get("uname", "")}***${msg_id}"""
         case "ENTRY_EFFECT" | "ENTRY_EFFECT_MUST_RECEIVE":
             id_1 = f"""{cmd}${data["trigger_time"]}${data.get("uid", 0)}${data["target_id"]}${msg_id}"""
         case "SEND_GIFT":
-            id_1 = f"""{cmd}${data["rnd"]}${data.get("uid", 0)}${data["uname"]}${msg_id}"""
+            id_1 = f"""{cmd}${data.get("rnd", 0)}${data.get("uid", 0)}${data["uname"]}${msg_id}"""
             if not (data.get("uid", 0) == 0 and check_username(data["uname"])):
-                id_2 = f"""{cmd}${data["rnd"]}$0${data["uname"][0]}***${msg_id}"""
+                id_2 = f"""{cmd}${data.get("rnd", 0)}$0${data["uname"][0]}***${msg_id}"""
         case "COMBO_SEND":
             id_1 = f"""{cmd}${data["batch_combo_id"]}${data["combo_id"]}${msg_id}"""
             # _t1, _t2 = gift_id_recover(data["batch_combo_id"], data["combo_id"])
-            if not (data.get("uid", 0) == 0 and check_username(data["uname"])):
+            if not (data.get("uid", 0) == 0 and check_username(data.get("uname", ""))):
                 bcid, cid = gift_id_enc(data["batch_combo_id"], data["combo_id"])
                 id_2 = f"""{cmd}${bcid}${cid}${msg_id}"""
             else:
@@ -93,12 +92,12 @@ def _deduplicate_it(itm: dict[str, Any], timestamp: Decimal, str_itm: str) -> bo
             id_1 = f"""{cmd}${data["start_time"]}${data["end_time"]}${data["ruid"]}${data.get("uid", 0)}${msg_id}"""
         case "SUPER_CHAT_MESSAGE":
             id_1 = f"""{cmd}${data["id"]}${data.get("uid", 0)}${data["user_info"]["uname"]}${data["message"]}${data.get("message_trans", "")}${msg_id}"""
-            if not (data.get("uid", 0) == 0 and check_username(data["user_info"]["uname"])):
-                pass
+            # if not (data.get("uid", 0) == 0 and check_username(data["user_info"]["uname"])):
+            #     pass
         case "SUPER_CHAT_MESSAGE_JPN":
-            id_1 = f"""{cmd}${data["id"]}${data.get("uid", 0)}${data["user_info"]["uname"]}${data["message"]}${data["message_jpn"]}${msg_id}"""
-            if not (data.get("uid", 0) == 0 and check_username(data["user_info"]["uname"])):
-                pass
+            id_1 = f"""{cmd}${data["id"]}${data.get("uid", 0)}${data["user_info"]["uname"]}${data["message"]}${data.get("message_jpn", "")}${msg_id}"""
+            # if not (data.get("uid", 0) == 0 and check_username(data["user_info"]["uname"])):
+            #     pass
         case "ANCHOR_LOT_AWARD" | "ANCHOR_LOT_END" | "ANCHOR_LOT_START":
             id_1 = f"""{cmd}${data["id"]}${msg_id}"""
         case "RANK_REM":
@@ -106,6 +105,7 @@ def _deduplicate_it(itm: dict[str, Any], timestamp: Decimal, str_itm: str) -> bo
         case "DANMU_MSG:3:7:1:1:1:1":
             id_1 = f"""{cmd}${itm["info"][0][4]}${msg_id}"""
         case "POPULARITY_RED_POCKET_V2_NEW" | "POPULARITY_RED_POCKET_V2_START" | "POPULARITY_RED_POCKET_V2_WINNER_LIST":
+            return False
             id_1 = f"""{cmd}${data["lot_id"]}${msg_id}"""
         case "GUARD_BUY":
             id_1 = f"""{cmd}${data["start_time"]}${data.get("uid", 0)}${itm["data"]["num"]}${msg_id}"""
@@ -116,7 +116,7 @@ def _deduplicate_it(itm: dict[str, Any], timestamp: Decimal, str_itm: str) -> bo
         case "COMMON_ANIMATION":
             id_1 = f"""{cmd}${data["order_id"]}${data.get("uid", 0)}${msg_id}"""
         case "LIVE_INTERACTIVE_GAME" | "LIVE_OPEN_PLATFORM_GAME" | "RECOMMEND_CARD" | "SPREAD_SHOW_FEET_V2":
-            id_1 = f"""{cmd}${data["timestamp"]}${msg_id}"""
+            id_1 = f"""{cmd}${data.get("timestamp", 0)}${msg_id}"""
         case "DANMU_AGGREGATION":
             id_1 = f"""{cmd}${data["timestamp"]}${data["activity_identity"]}${msg_id}"""
         case "PLAY_TAG" | "ROOM_BANNER":
@@ -168,6 +168,7 @@ def _deduplicate_it(itm: dict[str, Any], timestamp: Decimal, str_itm: str) -> bo
             | "COLLABORATION_LIVE_WATCHED"
             | "COMMON_NOTICE_DANMAKU"
             | "DM_INTERACTION"
+            | "FLOW_REWARD_CARD"
             | "GUARD_HONOR_THOUSAND"
             | "HEARTBEAT_REPLY"  # special
             | "HOT_ROOM_NOTIFY"
@@ -313,9 +314,6 @@ if __name__ == "__main__":
         for file in tqdm(files_to_process, leave=False, position=0):
             st1 = time.time()
             _deduplicate_dict.clear()
-            gc.collect(2)
-            gc.collect(1)
-            gc.collect(0)
             total = _deduplicate(Path(file))
             total_time = time.time() - st1
             tqdm.write(f"{file}:{total_time:.3f}s, {(total / total_time):.0f} lines/s")

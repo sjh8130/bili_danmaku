@@ -15,9 +15,9 @@ from tqdm import tqdm
 from my_lib.xx_util import OPR, del_keys, replace_str, sort_list_dict, sort_p6_emoji, sort_str_list
 
 log = logger.bind(user="X1")
-ssl._create_default_https_context = ssl._create_unverified_context  # noqa: SLF001
-requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]
-config = json.loads(open("config.json", encoding="utf-8").read())  # noqa: PTH123, SIM115
+ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
+requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
+config = json.loads(open("config.json", encoding="utf-8").read())  # ruff:ignore[builtin-open, open-file-with-context-handler]
 _A = {"User-Agent": config["ua"], "Connection": "keep-alive", "Accept-Encoding": config["ae"]}
 _M = config["bar_format"]
 _B = b'{"code":0,"message":"0","ttl":1,"data":{"suit_items":null,"fan_user":{"mid":0,"nickname":"","avatar":""},"unlock_items":null,"activity_entrance":null}}'
@@ -108,7 +108,7 @@ def _T(d: Properties) -> None:
 
 
 def _E(b: requests.Session, d: int | str) -> bytes:
-    global _a  # noqa: PLW0603
+    global _a
     retry = 0
     if d in z:
         return _D
@@ -119,7 +119,7 @@ def _E(b: requests.Session, d: int | str) -> bytes:
             c.raise_for_status()
             if c.content == _C:
                 raise requests.HTTPError("-500", response=c)
-        except requests.RequestException as e:  # noqa: PERF203
+        except requests.RequestException as e:  # ruff:ignore[try-except-in-loop]
             retry += 1
             log.error(f" {d} {retry=} {e}")
             # log.exception(e)
@@ -134,8 +134,8 @@ def _E(b: requests.Session, d: int | str) -> bytes:
 def _F(a: str, b: X1) -> bool:
     d = json.dumps(b, ensure_ascii=False, separators=(",", ":"), indent="\t")
     e = ""
-    if os.path.isfile(a):  # noqa: PTH113
-        e = open(a, encoding="utf-8").read()  # noqa: PTH123, SIM115
+    if os.path.isfile(a):  # ruff:ignore[os-path-isfile]
+        e = open(a, encoding="utf-8").read()  # ruff:ignore[builtin-open, open-file-with-context-handler]
         if d == e:
             return False
         c: X1 = json.loads(e)
@@ -162,7 +162,7 @@ def _F(a: str, b: X1) -> bool:
         return False
     while True:
         try:
-            with open(a, "w", encoding="utf-8") as fp:  # noqa: PTH123
+            with open(a, "w", encoding="utf-8") as fp:  # ruff:ignore[write-whole-file, builtin-open]
                 fp.write(d)
                 break
         except PermissionError:
@@ -177,9 +177,9 @@ def _G(a: str, b: str) -> bool:
         b = json.dumps(b, ensure_ascii=False, separators=(",", ":"))
     while True:
         try:
-            if b in z or (os.path.isfile(a) and b in open(a, encoding="utf-8").read()):  # noqa: PTH113, PTH123, SIM115
+            if b in z or (os.path.isfile(a) and b in open(a, encoding="utf-8").read()):  # ruff:ignore[os-path-isfile, builtin-open, open-file-with-context-handler]
                 return False
-            with open(a, "a", encoding="utf-8") as fp:  # noqa: PTH123
+            with open(a, "a", encoding="utf-8") as fp:  # ruff:ignore[builtin-open]
                 fp.write(b + "\n")
                 break
         except PermissionError:
@@ -190,7 +190,7 @@ def _G(a: str, b: str) -> bool:
 
 def _H(a: int, item: X1) -> bool:
     if a in z:
-        return 1 != 1
+        return False
     c = item["part_id"]
     d = _G
     g = d(IDCSV, f"{a},{item['name']},{item['group_id']},{c}")
@@ -219,7 +219,7 @@ def _H(a: int, item: X1) -> bool:
         if isinstance(item[S].get("thumbup"), list):
             sort_list_dict(item[S]["thumbup"])
         if isinstance(item[S].get("emoji_package"), list):
-            sort_p6_emoji(item[S]["emoji_package"])  # pyright: ignore[reportArgumentType]
+            sort_p6_emoji(item[S]["emoji_package"])  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]
     match c:
         case 1:
             f = "PART_1_头像框.jsonl"
@@ -233,7 +233,7 @@ def _H(a: int, item: X1) -> bool:
                 item[P].pop("image")
                 item[P].pop("image_preview_small")
                 item[P].pop("sale_type")
-                item[P]["X_Part2_collect_card"] = 1  # pyright: ignore[reportArgumentType]
+                item[P]["X_Part2_collect_card"] = 1  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-assignment]
         case 3:
             f = "PART_3_点赞效果.jsonl"
         case 4:
@@ -260,7 +260,7 @@ def _H(a: int, item: X1) -> bool:
                 item[P].pop("image")
                 item[P].pop("image_preview_small")
                 item[P].pop("sale_type")
-                item[P]["X_Part8_collect_card"] = 1  # pyright: ignore[reportArgumentType]
+                item[P]["X_Part8_collect_card"] = 1  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-assignment]
         case 9:
             f = "PART_9_皮肤.jsonl"
         case 10:
@@ -369,12 +369,12 @@ def _H(a: int, item: X1) -> bool:
     del_keys(item, "properties", {})
     del_keys(item, "suit_items", {})
     with contextlib.suppress(KeyError):
-        del item["fan_user"]["avatar"]  # pyright: ignore[reportGeneralTypeIssues]
+        del item["fan_user"]["avatar"]  # pyright: ignore[reportGeneralTypeIssues]  # ty:ignore[invalid-argument-type]
     replace_str(item, "http://", "https://")
     replace_str(item, "https://i1.hdslb.com", "https://i0.hdslb.com")
     replace_str(item, "https://i2.hdslb.com", "https://i0.hdslb.com")
     # replace_str(item, "fasle", "false")
-    h = d(BP + f, item)  # pyright: ignore[reportArgumentType]
+    h = d(BP + f, item)  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]
     return g or h
 
 
@@ -390,8 +390,8 @@ def _I(a: str) -> None:
             f = 9999
         case "0":
             d = 1
-            e = 75800
-            f = 76000
+            e = 75500
+            f = 77000
         case "1":
             e = 100000001
             f = 140000001
@@ -405,8 +405,8 @@ def _I(a: str) -> None:
             f = 337000001
         case "4":
             e = 400000001
-            e = 412000001
-            f = 414000001
+            e = 416000001
+            f = 418000001
         case _:
             raise ValueError
     with requests.Session() as g, tqdm(total=int((f - e) / d) + 1, initial=0, bar_format=_M) as h:
@@ -457,7 +457,7 @@ def _N(j: str) -> None:
             m = 150
         case _:
             raise ValueError
-    h: list[int] = json.loads(open(BP + f"{TRASH}.json", encoding="utf-8").read())  # noqa: PTH123, SIM115
+    h: list[int] = json.loads(open(BP + f"{TRASH}.json", encoding="utf-8").read())  # ruff:ignore[builtin-open, open-file-with-context-handler]
     h = []
     b = 1
     with requests.Session() as c, tqdm(total=m, initial=0, bar_format=_M) as d:
@@ -507,7 +507,7 @@ def _P(a: Path) -> None:
             try:
                 _H(d["item_id"], d)
             except KeyError:
-                _H(d["data"]["item_id"], d["data"])  # pyright: ignore[reportGeneralTypeIssues]
+                _H(d["data"]["item_id"], d["data"])  # pyright: ignore[reportGeneralTypeIssues]  # ty:ignore[invalid-key]
 
 
 def _J() -> None:
@@ -545,18 +545,22 @@ def _K() -> list[int]:
     return d
 
 
+def _Z() -> None:
+    if len(sys.argv) > 2 and sys.argv[1] not in {"0", "00", "1", "2", "3", "4", "5", "U", "u", "X", "x"}:
+        _J()
+    elif sys.argv[1] in {"0", "00", "1", "2", "3", "4", "5"}:
+        _I(sys.argv[1])
+    elif sys.argv[1] in "Uu":
+        _N(sys.argv[2])
+    elif sys.argv[1] in "Xx":
+        _P(Path(sys.argv[2]).resolve())
+    else:
+        _J()
+
+
 if __name__ == "__main__":
     try:
-        if len(sys.argv) > 2 and sys.argv[1] not in {"0", "00", "1", "2", "3", "4", "5", "U", "u", "X", "x"}:
-            _J()
-        elif sys.argv[1] in {"0", "00", "1", "2", "3", "4", "5"}:
-            _I(sys.argv[1])
-        elif sys.argv[1] in "Uu":
-            _N(sys.argv[2])
-        elif sys.argv[1] in "Xx":
-            _P(Path(sys.argv[2]).resolve())
-        else:
-            _J()
+        _Z()
     except IndexError:
         print("(script name)", "usage:")
         print("(script name)", "any input: repr")

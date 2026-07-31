@@ -26,9 +26,13 @@ message InteractWord {
   bool               is_mystery      = 21;
   UserInfo           uinfo           = 22;
   UserAnchorRelation relation_tail   = 23;
+  ControlInfo        control_info    = 24;
+  int64              from            = 25;
 }
 
-message ContributionInfo { int64 grade = 1; }
+message ContributionInfo {
+  int64 grade = 1;
+}
 
 message ContributionInfoV2 {
   uint64 grade     = 1;
@@ -56,6 +60,12 @@ message UserAnchorRelation {
   string tail_icon       = 1;
   string tail_guide_text = 2;
   uint64 tail_type       = 3;
+}
+
+message ControlInfo {
+  int64  type       = 1;
+  string text       = 2;
+  string text_color = 3;
 }
 
 message GroupMedalBrief {
@@ -92,7 +102,9 @@ message RiskCtrl {
   RiskPolicyEnum policy  = 2;
 }
 
-message RoomAnonCtrl { RoomAnonTypeEnum type = 1; }
+message RoomAnonCtrl {
+  RoomAnonTypeEnum type = 1;
+}
 
 message BaseOption {
   bool                    need_mystery      = 1;
@@ -161,7 +173,7 @@ message Base {
 }
 
 message UserInfo {
-  uint64        uid          = 1;
+  int64         uid          = 1;
   Base          base         = 2;
   Medal         medal        = 3;
   Wealth        wealth       = 4;
@@ -169,6 +181,7 @@ message UserInfo {
   Guard         guard        = 6;
   UserHeadFrame uhead_frame  = 7;
   GuardLeader   guard_leader = 8;
+  Anon          anon         = 9;
 }
 
 message Medal {
@@ -214,4 +227,19 @@ message UserHeadFrame {
   string frame_img = 2;
 }
 
-message GuardLeader { bool is_guard_leader = 1; }
+message GuardLeader {
+  bool is_guard_leader = 1;
+}
+
+message Anon {
+  AnonType type         = 1;
+  string   anon_uid     = 2;
+  string   anon_key_ver = 3;
+  string   uinfo_cipher = 4;
+  bool     masked       = 5;
+}
+
+enum AnonType {
+  ANON_TYPE_NONE      = 0;
+  ANON_TYPE_ROOM_ANON = 1;
+}

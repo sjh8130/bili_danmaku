@@ -1,4 +1,3 @@
-import base64
 import binascii
 import contextlib
 import json
@@ -10,8 +9,8 @@ import requests
 from loguru import logger
 
 log = logger.bind(user="NFT")
-ssl._create_default_https_context = ssl._create_unverified_context  # noqa: SLF001
-requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]
+ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
+requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]  # ty:ignore[unresolved-attribute]
 config = json.loads(Path("..\\config.json").read_text(encoding="utf-8"))
 URL: str = config["nft"]["url"]
 MAX_RETRY = 3
@@ -24,7 +23,7 @@ _HEADERS = {
 }
 _A: bytes = binascii.a2b_base64(config["nft"]["a"])
 "not found"
-_B: bytes = base64.b85decode(config["nft"]["b"])
+_B: bytes = binascii.a2b_base64(config["nft"]["b"])
 "anti ddos"
 _C: bytes = binascii.a2b_base64(config["nft"]["c"])
 "?"
@@ -32,7 +31,7 @@ _a = 0
 
 
 def _downloader(pn: int | str, item_id: int | str, ps: int | str) -> bytes:
-    global _a  # noqa: PLW0603
+    global _a  # ruff:ignore[global-statement]
     retries = 0
     item_id = str(item_id)
     while retries < MAX_RETRY:
@@ -97,7 +96,7 @@ def _get_data(item_id: int | str) -> int:
                     d0["nft_list"] += response_d["nft_list"]
             log.info(f"{item_id=:<8}size={len(data):<8}{pn}/{float(response_d['total'] / ps)}")
             pn += 1
-    _clean_it(d0["nft_list"])
+    _clean_it(d0["nft_list"])  # ty:ignore[invalid-argument-type]
     d0.pop("private", "")
     with (_BP / f"NFT_{item_id}.json").open("a", 8192, "utf-8") as fp:
         json.dump(d0, fp, ensure_ascii=False, indent="\t", separators=(",", ":"))

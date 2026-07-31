@@ -12,8 +12,8 @@ from tqdm import tqdm
 from my_lib.xx_util import OPR, del_keys, replace_str, sort_list_dict
 
 log = logger.bind(user="X3")
-ssl._create_default_https_context = ssl._create_unverified_context  # noqa: SLF001
-requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]
+ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
+requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
 config = json.loads(Path("config.json").read_text(encoding="utf-8"))
 _A = {"User-Agent": config["ua"], "Connection": "keep-alive", "Accept-Encoding": config["ae"]}
 _B = b'{"code":0,"message":"0","ttl":1,"data":{"packages":null}}'
@@ -21,7 +21,7 @@ _BF = config["bar_format"]
 config = config["x3"]
 _C: str = config["url"]
 _D: Path = Path(config["bp"]).resolve()
-Z: set = set(config["z"])
+z: set = set(config["z"])
 _a = 0
 
 
@@ -56,21 +56,21 @@ class EmoteMain(TypedDict):
 
 
 def _E(a: requests.Session, b: int | str, c: float) -> bytes:
-    global _a  # noqa: PLW0603
+    global _a
     d = 0
-    if b in Z:
+    if b in z:
         return _B
     while d < 10:
         try:
             _a += 1
             f = a.get(_C.format(q=b), headers=_A, verify=False, timeout=20)
             f.raise_for_status()
-        except requests.RequestException as e:  # noqa: F841, PERF203
+        except requests.RequestException as e:  # ruff:ignore[unused-variable, try-except-in-loop]
             d += 1
             # log.exception(e)
             time.sleep(c + d)
         except KeyboardInterrupt:
-            raise KeyboardInterrupt  # noqa: B904
+            raise KeyboardInterrupt  # ruff:ignore[raise-without-from-inside-except]
         else:
             return f.content if True else _B
     raise Exception(f"Failed to fetch {b}")
@@ -102,7 +102,7 @@ def _F(a: Path, b: EmoteMain) -> bool:
 
 def _G(a: Path, b: str) -> bool:
     """Csv"""
-    if a.is_file() and b in a.read_text(encoding="utf-8"):
+    if b in z or (a.is_file() and b in a.read_text(encoding="utf-8")):
         return False
     with a.open("a", 1048576, "utf-8") as fp:
         fp.write(b)
@@ -110,6 +110,8 @@ def _G(a: Path, b: str) -> bool:
 
 
 def _K(a: int | str, item: EmoteMain) -> bool:
+    if a in z:
+        return False
     del_keys(item, "suggest", [""])
     del_keys(item, "flags", 0, OPR.ANY)
     del_keys(item, "activity", 0, OPR.ANY)
@@ -134,12 +136,12 @@ def _L(*, j: bool = False) -> None:
         k = int(sys.argv[2])
     except IndexError:
         k = 0
-    c: int = 9800 if not j else k or 1
-    d = 10000
+    c: int = 10000 if not j else k or 1
+    d = 10200
     y = range(2450, 3200)
     z = range(6000, 6800)
-    # y = []
-    # z = []
+    y = []
+    z = []
     with requests.Session() as e, tqdm(total=d - c + 1, initial=0, bar_format=_BF) as f:
         for g in range(c, d + 1):
             f.set_description(str(g))

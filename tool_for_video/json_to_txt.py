@@ -8,7 +8,7 @@ from typing import TypedDict
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 
 
 class TYP_FilePackets(TypedDict):
@@ -45,16 +45,16 @@ class FFProbeFilePackets:
     size: int
     stream_index: int
 
-    def __init__(self, d: TYP_FFProbeFile) -> None:
+    def __init__(self, d: TYP_FilePackets) -> None:
         self.codec_type = d.get("codec_type", "")
         self.data_hash = d.get("data_hash", "")
-        self.dts = int(d.get("dts", -1))
-        self.dts_time = Decimal(d.get("dts_time", "0"))
+        self.dts = int(d.get("dts", -1))  # ty:ignore[invalid-argument-type]
+        self.dts_time = Decimal(d.get("dts_time", "0"))  # ty:ignore[invalid-argument-type]
         self.duration = int(d.get("duration", -1))
         self.duration_time = Decimal(d.get("duration_time", "0"))
         self.pos = int(d.get("pos", -1))
-        self.pts = int(d.get("pts", -1))
-        self.pts_time = Decimal(d.get("pts_time", "0"))
+        self.pts = int(d.get("pts", -1))  # ty:ignore[invalid-argument-type]
+        self.pts_time = Decimal(d.get("pts_time", "0"))  # ty:ignore[invalid-argument-type]
         self.size = int(d.get("size", -1))
         self.stream_index = int(d.get("stream_index", -1))
 
@@ -71,7 +71,7 @@ class FFProbeFile:
     def __len__(self) -> int:
         return len(self.packets)
 
-    def __getitem__(self, *args, **kwargs) -> FFProbeFilePackets:  # noqa: ANN002
+    def __getitem__(self, *args, **kwargs) -> FFProbeFilePackets:  # ruff:ignore[missing-type-args]
         return self.packets.__getitem__(*args, **kwargs)
 
 

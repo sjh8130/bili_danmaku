@@ -5,7 +5,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 
 
 def _trim_file(in_path: str) -> None:
@@ -13,10 +13,11 @@ def _trim_file(in_path: str) -> None:
         for line in input_file:
             # if any(keyword in line for keyword in _SKIP_KEYWORDS):
             #     continue
-            ls = line.find("{")
-            date_raw = line[:ls]
-            date = ((date_raw.replace(".", "") + "0000000000000")[:13] if ls else "") if "." in date_raw else date_raw[:13] if ls else ""
-            x = simdjson.loads(line[ls:])
+            left_pos = line.find("{")
+            date_raw = line[:left_pos].replace(".", "")
+            date = (date_raw + "0000000000000")[:13] if left_pos else ""
+            date = date if date != "0000000000000" else ""
+            x = simdjson.loads(line[left_pos:])
             out_file.write(date + json.dumps(x, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 

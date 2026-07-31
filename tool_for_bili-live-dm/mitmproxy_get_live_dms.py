@@ -99,8 +99,8 @@ def _parse_business_message(header: HeaderTuple, body: bytes) -> list[str]:
             if len(body) != 0:
                 try:
                     ret = jld(body.decode("utf-8"))
-                    return [ret]
-                except Exception as e:  # noqa: BLE001
+                    return [ret]  # ruff:ignore[try-consider-else]
+                except Exception as e:  # ruff:ignore[blind-except]
                     print(e)
                     return [repr(body)]
         else:
@@ -139,9 +139,9 @@ def decode_blc(data: bytes) -> list[str]:
 
 
 def _main(f: str) -> None:
-    with open(f, "rb") as logfile:
+    with open(f, "rb") as logfile:  # ruff:ignore[builtin-open]
         freader = io.FlowReader(logfile)
-        try:
+        try:  # ruff:ignore[too-many-statements-in-try-clause]
             for frame in freader.stream():
                 if isinstance(frame, http.HTTPFlow) and frame.websocket:
                     host = frame.request.headers.get(b"Host", "")

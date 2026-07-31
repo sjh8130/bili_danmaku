@@ -9,7 +9,7 @@ from tqdm import tqdm
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 
 _cmd_count: dict[str, int] = {}
 

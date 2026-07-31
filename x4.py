@@ -11,8 +11,8 @@ from tqdm import tqdm
 from my_lib.xx_util import OPR, del_keys
 
 log = logger.bind(user="X4")
-ssl._create_default_https_context = ssl._create_unverified_context  # noqa: SLF001
-requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]
+ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
+requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
 _A = json.loads(Path("config.json").read_text(encoding="utf-8"))
 _B = {"User-Agent": _A["ua"], "Connection": "keep-alive", "Accept-Encoding": _A["ae"]}
 _C: str = _A["x4"]["url"]
@@ -59,14 +59,14 @@ class _H(TypedDict):
 
 
 def _X(b: requests.Session, d: int | str) -> bytes:
-    global _a  # noqa: PLW0603
+    global _a  # ruff:ignore[global-statement]
     retry = 0
     while retry < 10:
         try:
             _a += 1
             c = b.get(_C.format(q=d), headers=_B, verify=False, timeout=20)
             c.raise_for_status()
-        except requests.RequestException as e:  # noqa: F841, PERF203
+        except requests.RequestException as e:  # ruff:ignore[unused-variable, try-except-in-loop]
             retry += 1
             log.error(f" {d} {retry=}")
             # log.exception(e)
@@ -83,7 +83,7 @@ def _Y(a, b: dict | list | str | _F) -> bool:
         b = json.dumps(b, ensure_ascii=False, separators=(",", ":"))
     while True:
         try:
-            a.write(b + "\n")
+            a.write(b + "\n")  # ty:ignore[unsupported-operator]
             break
         except PermissionError:
             log.error("PermissionError")

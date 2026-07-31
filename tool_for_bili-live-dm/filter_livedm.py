@@ -6,7 +6,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 
 
 from filter2 import FILTER2
@@ -105,7 +105,7 @@ if __name__ == "__main__":
     start_time = time.time()
     try:
         _main(in_path, out_path)
-    except Exception as e:
+    except Exception as e:  # ruff:ignore[blind-except]
         print(e)
     finally:
         total_time = time.time() - start_time

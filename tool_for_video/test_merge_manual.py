@@ -8,7 +8,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 
 
 @dataclasses.dataclass
@@ -39,7 +39,7 @@ class FFProbeFile:
     def __len__(self) -> int:
         return len(self.packets)
 
-    def __getitem__(self, *k, **kw) -> FFProbeFilePackets:
+    def __getitem__(self, *k, **kw) -> FFProbeFilePackets:  # ruff:ignore[missing-type-args]
         return self.packets.__getitem__(*k, **kw)
 
 

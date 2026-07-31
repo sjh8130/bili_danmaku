@@ -461,7 +461,7 @@ def _download_file(url: str, file_name: Path, *, overwrite: bool) -> None:
         return
     # file {} , downloading...
     print(f"文件 {file_name} 不存在，正在下载...")
-    response = requests.get(url, headers={"Accept-Encoding": "gzip, deflate, bzip2, br, zstd"})  # noqa: S113
+    response = requests.get(url, headers={"Accept-Encoding": "gzip, deflate, bzip2, br, zstd"})  # ruff:ignore[request-without-timeout]
     if response.status_code == 200:
         file_name.write_bytes(response.content)
         # print(f"文件 {file_name} 下载完成.")
@@ -478,7 +478,7 @@ def _process_file(file_name: Path) -> None:
     Record format:
     0        1  2    3     4     5    6       7
     registry|cc|type|start|value|date|status[|extensions...]
-    """  # noqa: D205
+    """  # ruff:ignore[missing-blank-line-after-summary]
     # import math
     with file_name.open(encoding="utf-8") as file:
         for line_r in file.readlines():
@@ -572,6 +572,7 @@ def _ip_in_range(ip: str, ipr: str) -> bool:
         return False
     else:
         return ip_address in ip_network
+
 
 def _ip_in_custom_range(ip: str, ip_range: str) -> bool:
     if ":" in ip or "/" in ip:

@@ -17,7 +17,7 @@ class HostHeaderSSLAdapter(requests.adapters.HTTPAdapter):
         super().__init__()
         self.resolved_ip = resolved_ip
 
-    def send(self, request, **kwargs) -> requests.Response:  # pyright: ignore[reportIncompatibleMethodOverride]
+    def send(self, request, **kwargs) -> requests.Response:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty:ignore[invalid-method-override]
         connection_pool_kwargs = self.poolmanager.connection_pool_kw
         result = urlparse(request.url)
         if result.scheme == "https" and self.resolved_ip:
@@ -69,7 +69,7 @@ def _main(base_url: str, target) -> None:
         for future in concurrent.futures.as_completed(futures):
             try:
                 future.result()
-            except Exception as e:  # noqa: BLE001, PERF203
+            except Exception as e:  # ruff:ignore[blind-except, try-except-in-loop]
                 print(f"An error occurred: {e}")
 
 

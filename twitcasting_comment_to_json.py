@@ -10,8 +10,8 @@ import requests
 
 from my_lib.file_writer import write_file
 
-ssl._create_default_https_context = ssl._create_unverified_context  # noqa: SLF001
-requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]
+ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
+requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
 config = json.loads(Path("config.json").read_text(encoding="utf-8"))
 
 _TWITCASTING_URL_JP = "ja.twitcasting.tv"
@@ -19,13 +19,7 @@ _TWITCASTING_URL_EN = "en.twitcasting.tv"
 _TWITCASTING_URL_GL = "twitcasting.tv"
 
 
-def _downloader(
-    page: int | str,
-    host: str,
-    user: str,
-    movie_id: str,
-    session: requests.Session,
-) -> bytes:
+def _downloader(page: int | str, host: str, user: str, movie_id: str, session: requests.Session) -> bytes:
     retry_count = 0
     page = "" if page in {0, "0"} else f"-{page}"
     url = f"https://{host}/{user}/moviecomment/{movie_id}{page}"
@@ -33,12 +27,7 @@ def _downloader(
         try:
             response = session.get(
                 url=url,
-                headers={
-                    "Accept-Encoding": config["ae"],
-                    "Connection": "keep-alive",
-                    "Host": host,
-                    "User-Agent": config["ua"],
-                },
+                headers={"Accept-Encoding": config["ae"], "Connection": "keep-alive", "Host": host, "User-Agent": config["ua"]},
                 verify=False,
                 timeout=30,
             )
@@ -53,7 +42,7 @@ def _downloader(
         else:
             return response.content
         if retry_count > 5:
-            raise  # noqa: PLE0704
+            raise  # ruff:ignore[misplaced-bare-raise]
 
 
 def _get_user_and_movie_id() -> tuple[str, str]:
@@ -75,39 +64,28 @@ def _main(user: str, movie_id: str, host: str) -> None:
     comment_list: list[dict] = []
     out = {
         "comment": comment_list,
-        "info": {
-            "user": user,
-            "movie_id": int(movie_id),
-            "title": "",
-            "url": f"https://{host}/{user}/movie/{movie_id}",
-        },
+        "info": {"user": user, "movie_id": int(movie_id), "title": "", "url": f"https://{host}/{user}/movie/{movie_id}"},
     }
     current_page = 0
     while True:
-        page = _downloader(
-            page=current_page,
-            host=host,
-            user=user,
-            movie_id=movie_id,
-            session=session,
-        )
+        page = _downloader(page=current_page, host=host, user=user, movie_id=movie_id, session=session)
         if page == b"BREAK":
             break
         downloaded_comments = list(bs4.BeautifulSoup(page, "lxml").select(".tw-comment-history-item", limit=999))
         if current_page == 0:
-            out["info"]["title"] = str(bs4.BeautifulSoup(page, "lxml").select(".tw-basic-page-header-path", limit=1)[0].contents[3].contents[1].contents[0]).strip()  # pyright: ignore[reportAttributeAccessIssue]
-            page_count = int(bs4.BeautifulSoup(page, "lxml").select(".tw-pager", limit=1)[0].contents[-1].contents[0])  # pyright: ignore[reportAttributeAccessIssue]
+            out["info"]["title"] = str(bs4.BeautifulSoup(page, "lxml").select(".tw-basic-page-header-path", limit=1)[0].contents[3].contents[1].contents[0]).strip()  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
+            page_count = int(bs4.BeautifulSoup(page, "lxml").select(".tw-pager", limit=1)[0].contents[-1].contents[0])  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
             print(page_count)
         comment_list.extend(
             {
                 "type": "comment",
-                "id": int(comment.attrs["data-comment-id"]),  # pyright: ignore[reportArgumentType]
+                "id": int(comment.attrs["data-comment-id"]),  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]
                 "message": str(comment.select(".tw-comment-history-item__content__text")[0].contents[0]).strip("\n").strip("\t").strip(),
-                "createdAt": int(time.mktime(time.strptime(comment.select(".tw-comment-history-item__info__date")[0].attrs["datetime"], "%a, %d %b %Y %H:%M:%S %z"))),  # pyright: ignore[reportArgumentType]
+                "createdAt": int(time.mktime(time.strptime(comment.select(".tw-comment-history-item__info__date")[0].attrs["datetime"], "%a, %d %b %Y %H:%M:%S %z"))),  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]
                 "author": {
                     "id": comment.select(".tw-comment-history-item__details__user-link")[0].attrs["href"][1:],
                     "name": str(comment.select(".tw-comment-history-item__details__user-link")[0].contents[0]).strip("\n").strip("\t").strip(),
-                    "profileImage": ("https:" + comment.select(".tw-comment-history-item__user__icon")[0].attrs["src"]).replace("https:https://", "https://"),  # pyright: ignore[reportOperatorIssue]
+                    "profileImage": ("https:" + comment.select(".tw-comment-history-item__user__icon")[0].attrs["src"]).replace("https:https://", "https://"),  # pyright: ignore[reportOperatorIssue]  # ty:ignore[unsupported-operator]
                 },
             }
             for comment in downloaded_comments

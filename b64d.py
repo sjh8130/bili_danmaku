@@ -96,7 +96,7 @@ def _parse_business_message(header: HeaderTuple, body: bytes) -> list[str]:
             if len(body) != 0:
                 try:
                     ret = jld(body.decode("utf-8"))
-                    return [ret]
+                    return [ret]  # ruff:ignore[try-consider-else]
                 except json.JSONDecodeError as e:
                     print(e)
                     return [repr(body)]

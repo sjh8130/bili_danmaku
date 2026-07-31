@@ -115,7 +115,7 @@ message Base {
 }
 
 message UserInfo {
-  uint64        uid          = 1;
+  int64         uid          = 1;
   Base          base         = 2;
   Medal         medal        = 3;
   Wealth        wealth       = 4;
@@ -123,6 +123,7 @@ message UserInfo {
   Guard         guard        = 6;
   UserHeadFrame uhead_frame  = 7;
   GuardLeader   guard_leader = 8;
+  Anon          anon         = 9;
 }
 
 message Medal {
@@ -168,4 +169,19 @@ message UserHeadFrame {
   string frame_img = 2;
 }
 
-message GuardLeader { bool is_guard_leader = 1; }
+message GuardLeader {
+  bool is_guard_leader = 1;
+}
+
+enum AnonType {
+  ANON_TYPE_NONE      = 0;
+  ANON_TYPE_ROOM_ANON = 1;
+}
+
+message Anon {
+  AnonType type         = 1;
+  string   anon_uid     = 2;
+  string   anon_key_ver = 3;
+  string   uinfo_cipher = 4;
+  bool     masked       = 5;
+}

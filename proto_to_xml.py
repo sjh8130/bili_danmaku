@@ -20,7 +20,7 @@ def _main(file_name: Path) -> None:
 \t<source>k-v</source>
 """
     xml_tail = f"</i>\n<!-- Create Time: {int(st)} -->"
-    itm = dm_pb2.DmSegMobileReply()
+    itm = dm_pb2.DmSegMobileReply()  # ty:ignore[unresolved-attribute]
     with file_name.open("rb") as fp:
         itm.ParseFromString(fp.read())
     count = len(itm.elems)

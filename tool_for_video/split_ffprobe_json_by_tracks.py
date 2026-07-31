@@ -5,7 +5,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 
 
 def get_file_name_base(file_name: Path) -> Path:

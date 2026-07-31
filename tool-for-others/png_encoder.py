@@ -17,13 +17,13 @@ except ImportError:
     import logging
 
     logging.basicConfig(format="%(asctime)s %(message)s", level=logging.INFO, datefmt="%Y-%m-%d %H:%M:%S")
-    logger = logging.getLogger("PNG")
+    logger = logging.getLogger("PNG")  # ty:ignore[invalid-assignment]
 try:
     import oxipng
 
     raise ImportError
 except ImportError:
-    oxipng = None
+    oxipng = None  # ty:ignore[invalid-assignment]
 
 # PNG signature
 _PNG_SIGNATURE = b"\x89PNG\x0d\x0a\x1a\x0a"
@@ -535,7 +535,7 @@ def encode_tile_image_to_apng(
     path_out.write_bytes(r)
 
 
-def recompress_png(png_path: Path, chunk_size: int = 1048576, compression_level=CompressionLevel.LV_9) -> None:
+def recompress_png(png_path: Path, chunk_size: int = 1048576, compression_level: CompressionLevel = CompressionLevel.LV_9) -> None:
     image = Image.open(png_path)
     logger.debug(image)
     width, height = image.size

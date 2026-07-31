@@ -10,7 +10,7 @@ from tqdm import tqdm
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 
 _log = logger.bind(user="dek_key jsonl")
 # raise Exception("*todo")
@@ -70,14 +70,14 @@ def _del_keys(d: dict[Any, Any], k: str, v: Any, o: OPR) -> None:
                 raise Exception("*ToDo")
 
 
-def _del_keys_prep(d: dict[Any, Any], k: str, v: Any, o: OPR, cmd: str = "", dep: int = 0) -> None:  # noqa: ARG001
+def _del_keys_prep(d: dict[Any, Any], k: str, v: Any, o: OPR, cmd: str = "", dep: int = 0) -> None:  # ruff:ignore[unused-function-argument]
     cmd = d["cmd"] if cmd == "" else cmd
     # print("_del_keys_prep", cmd)
-    for key_1 in d:  # noqa: PLC0206
+    for key_1 in d:  # ruff:ignore[dict-index-missing-items]
         if isinstance(d[key_1], dict):
             pass
         elif isinstance(d[key_1], list):
-            for index_1, item_1 in enumerate(d[key_1]):  # noqa: B007
+            for index_1, item_1 in enumerate(d[key_1]):  # ruff:ignore[unused-loop-control-variable]
                 pass
 
 
@@ -272,7 +272,7 @@ KEYS_DEL_IF_FALSE = [
 
 
 def _clean_dm(a: str) -> None:
-    with open(a, encoding="utf-8") as g, open(a + "x_cleaned", "a", 10485760, "utf-8") as h:
+    with open(a, encoding="utf-8") as g, open(a + "x_cleaned", "a", 10485760, "utf-8") as h:  # ruff:ignore[builtin-open]
         for _line_num, f in tqdm(enumerate(g.readlines()), leave=False, desc=f"{pathlib.Path(a).name}"):
             e = f.find("{")
             b = f[:e]
@@ -439,6 +439,6 @@ if __name__ == "__main__":
             _clean_dm(file)
     except KeyboardInterrupt:
         print()
-    except Exception as e:
+    except Exception as e:  # ruff:ignore[blind-except]
         _log.exception(e)
         # time.sleep(10)

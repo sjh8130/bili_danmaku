@@ -97,7 +97,7 @@ def split_file_by_time(in_path: Path, b_name: Path, sp_type: SplitMode) -> None:
         fmt = "%Y-%m-%d"
     in_path = in_path.resolve()
     fps: dict[datetime, TextIOWrapper] = {}
-    with open(str(in_path), encoding="utf-8") as input_file:  # noqa: PTH123
+    with open(str(in_path), encoding="utf-8") as input_file:  # ruff:ignore[builtin-open]
         for line in input_file:
             timestamp_match: re.Match[str] | None = re.search(r"^(\d+)", line)
             if timestamp_match:
@@ -106,7 +106,7 @@ def split_file_by_time(in_path: Path, b_name: Path, sp_type: SplitMode) -> None:
                 fp: TextIOWrapper | None = fps.get(date)
                 if fp is None:
                     fs = str(in_path.parent / f"{b_name.stem}-{date.strftime(fmt)}{in_path.suffix}")
-                    fp = open(fs, "a", 10485760, "utf-8")  # noqa: PTH123, SIM115
+                    fp = open(fs, "a", 10485760, "utf-8")  # ruff:ignore[builtin-open, open-file-with-context-handler]
                     fps[date] = fp
                 fp.write(line)
 

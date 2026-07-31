@@ -8,7 +8,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 from my_lib.file_writer import write_file
 from my_lib.json2xml_lib import json2XML, json2XML_CMD
 
@@ -24,7 +24,7 @@ def _main(file_name: Path) -> None:
             with gzip.open(fp, "r", encoding="utf-8") as gfp:
                 data = simdjson.load(gfp)
         else:
-            raise  # noqa: PLE0704
+            raise  # ruff:ignore[misplaced-bare-raise]
     try:
         cid = 0
     except KeyError:
@@ -44,7 +44,7 @@ def _main(file_name: Path) -> None:
 \t<source>k-v</source>
 """
     xml_data = []
-    last_modified_time = int(os.stat(file_name).st_ctime)  # noqa: PTH116
+    last_modified_time = int(os.stat(file_name).st_ctime)  # ruff:ignore[os-stat]
     xml_tail = f"</i>\n<!-- Create Time: {last_modified_time} -->"
     try:
         command_dms_count = len(data["commandDms"])

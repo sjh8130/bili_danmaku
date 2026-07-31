@@ -7,9 +7,9 @@ from hashlib import md5
 
 import requests
 
-ssl._create_default_https_context = ssl._create_unverified_context  # noqa: SLF001
-requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]
-with open("config.json", encoding="utf-8") as fp:
+ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
+requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]  # ty:ignore[unresolved-attribute]
+with open("config.json", encoding="utf-8") as fp:  # ruff:ignore[builtin-open]
     config = json.load(fp)
 del fp
 
@@ -83,7 +83,7 @@ MIXIN_KEY_ENC_TAB = [
 
 def get_wbi_keys() -> tuple[str, str]:
     headers = {"User-Agent": config["ua"]}
-    resp = requests.get("https://api.bilibili.com/x/web-interface/nav", headers=headers, verify=False)  # noqa: S113, S501
+    resp = requests.get("https://api.bilibili.com/x/web-interface/nav", headers=headers, verify=False)  # ruff:ignore[request-without-timeout, request-with-no-cert-validation]
     resp.raise_for_status()
     data = resp.json()
     img_url: str = data["data"]["wbi_img"]["img_url"]
@@ -104,7 +104,7 @@ def wbi_sign(params: dict, img_key: str, sub_key: str) -> dict:
     params = {k: "".join(filter(lambda chr_: chr_ not in "!'()*", str(v))) for k, v in params.items()}
     params = dict(sorted(params.items()))  # 按照 key 重排参数
     query = urllib.parse.urlencode(params)  # 序列化参数
-    w_rid = md5((query + mixin_key).encode()).hexdigest()  # noqa: S324
+    w_rid = md5((query + mixin_key).encode()).hexdigest()  # ruff:ignore[hashlib-insecure-hash-function]
     params["w_rid"] = w_rid
     return params
 
@@ -120,4 +120,4 @@ def gen_w_rid(query: dict[str, str]) -> str:
 
 
 if __name__ == "__main__":
-    gen_w_rid({"foo": "114", "bar": "514", "baz": 1919810})  # pyright: ignore[reportArgumentType]
+    gen_w_rid({"foo": "114", "bar": "514", "baz": 1919810})  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]

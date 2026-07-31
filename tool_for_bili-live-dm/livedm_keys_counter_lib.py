@@ -8,7 +8,7 @@ from tqdm import tqdm
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 
 result: dict[str, dict[str, dict[str, Any]]] = {}
 SW1: bool = False
@@ -41,7 +41,7 @@ def _a(cmd: str, item: int | str | list[Any] | dict[str, Any] | bool | None, tk:
     fk: str = f"{cmd}{tk}"
     typ: str = type(item).__name__
     if SW3 and fk in STR_LIST:
-        item = simdjson.loads(item)  # pyright: ignore[reportArgumentType]
+        item = simdjson.loads(item)  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]
         typ = "str_dict"
     if result.get(fk) is None:
         result[fk] = {"type": {}}
@@ -81,7 +81,7 @@ def p_main(in_path: Path) -> dict[str, Any]:
                 else:
                     item: dict = simdjson.loads(line)
                 # item: dict = simdjson.loads(line[line.find("{") :])
-            except Exception:  # noqa: BLE001, S112
+            except Exception:  # ruff:ignore[blind-except, try-except-continue]
                 continue
             _a(item.get("CMD", "__ERR_NO_CMD__"), item)
     return result

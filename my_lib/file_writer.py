@@ -14,4 +14,4 @@ def write_file(filename: str | Path, data: str | bytes | dict[Any, Any], *, _gzi
         data_ = data
     if _gzip:
         return gzip.open(filename, "wb", compresslevel=9).write(data_)
-    return open(filename, "wb", 1048576).write(data_)
+    return open(filename, "wb", 1048576).write(data_)  # ruff:ignore[builtin-open]

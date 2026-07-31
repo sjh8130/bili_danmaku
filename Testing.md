@@ -1173,6 +1173,7 @@ posY_2 = Math.round(posY / 375 * 100)
 [TOP](#直播弹幕)  
 文档更新：2025-07-03  
 高能用户前七  
+每8秒最多发送一次  
 | key		| type	| value	|
 |-|-|-|
 | cmd		| str	| "ONLINE_RANK_V3" |
@@ -1218,7 +1219,7 @@ posY_2 = Math.round(posY / 375 * 100)
 ----
 ### ONLINE_RANK_COUNT
 [TOP](#直播弹幕)  
-文档更新：2025-05-01  
+文档更新：2026-08-01  
 高能用户人数(观众人数)  
 约每5×N秒发送一次  
 | key		| type	| value	|
@@ -1228,16 +1229,16 @@ posY_2 = Math.round(posY / 375 * 100)
 #### ONLINE_RANK_COUNT__data
 | key		| type	| value	|
 |-|-|-|
-| count				| num	| 最大值约为9999[1-100xx] |
+| count				| num	| 最大值约为? |
 | count_text		| str	| |
-| online_count		| num	| 最大值约为9999 |
+| online_count		| num	| 最大值约为? |
 | online_count_text	| str	| |
 ```json
-// {"cmd":"ONLINE_RANK_COUNT","data":{"count":10000,"count_text":"1万+"}}
-// {"cmd":"ONLINE_RANK_COUNT","data":{"count":10001,"count_text":"1万+","online_count":415011,"online_count_text":"41万+"}}
 {"cmd":"ONLINE_RANK_COUNT","data":{"count":0,"count_text":"0","online_count":0,"online_count_text":"0"}}
 {"cmd":"ONLINE_RANK_COUNT","data":{"count":999,"count_text":"999+","online_count":999,"online_count_text":"999+"}}
 {"cmd":"ONLINE_RANK_COUNT","data":{"count":9999,"count_text":"9999+","online_count":9999,"online_count_text":"9999+"}}
+{"cmd":"ONLINE_RANK_COUNT","data":{"count":10001,"count_text":"1万+","online_count":415011,"online_count_text":"41万+"}}
+{"cmd":"ONLINE_RANK_COUNT","data":{"count":1xxxx,"count_text":"1万+","online_count":1xxxx,"online_count_text":"1万+"}}
 ```
 ----
 ### INTERACT_WORD
@@ -1363,14 +1364,15 @@ posY_2 = Math.round(posY / 375 * 100)
 {"cmd":"INTERACT_WORD_V2","data":{"dmscore":9999999999,"pb":"xxx"}}
 ```
 ----
+### COLLABORATION_LIVE_WATCHED
 ### WATCHED_CHANGE
 [TOP](#直播弹幕)  
-文档更新：2024-11-01  
-`max(每5秒, 用户进入直播间)`发送一次  
+文档更新：2026-08-01  
 用户(包括游客、主播)进入直播间时发送  
+实时&每5秒最多发送一次  
 | key		| type	| value	|
 |-|-|-|
-| cmd		| str	| "WATCHED_CHANGE" |
+| cmd		| str	| "WATCHED_CHANGE" / "COLLABORATION_LIVE_WATCHED" |
 | data		| obj	| |
 #### WATCHED_CHANGE__data
 | key 3			| type	| value	|
@@ -1406,8 +1408,8 @@ posY_2 = Math.round(posY / 375 * 100)
 ----
 ### LIKE_INFO_V3_CLICK
 [TOP](#直播弹幕)  
-文档更新：2025-04-01  
-点赞，实时&每5秒最多发送一次  
+文档更新：2026-08-01  
+实时&每5秒最多发送一次  
 | key		| type	| value	|
 |-|-|-|
 | cmd		| str	| "LIKE_INFO_V3_CLICK" |
@@ -1453,8 +1455,8 @@ posY_2 = Math.round(posY / 375 * 100)
 ----
 ### LIKE_INFO_V3_UPDATE
 [TOP](#直播弹幕)  
-文档更新：2025-04-01  
-点赞，实时&每5秒最多发送一次  
+文档更新：2026-08-01  
+实时&每5秒最多发送一次  
 | key		| type	| value	|
 |-|-|-|
 | cmd		| str	| "LIKE_INFO_V3_UPDATE" |
@@ -1470,6 +1472,7 @@ posY_2 = Math.round(posY / 375 * 100)
 ### HOT_ROOM_NOTIFY
 [TOP](#直播弹幕)  
 文档更新：2024-xx-xx  
+每60秒发送一次  
 | key		| type	| value	|
 |-|-|-|
 | cmd		| str	| "HOT_ROOM_NOTIFY" |
@@ -1604,7 +1607,7 @@ f"<%{USERNAME}%> 来了"
 ----
 ### STOP_LIVE_ROOM_LIST
 [TOP](#直播弹幕)  
-文档更新：2025-04-01  
+文档更新：2026-08-01  
 每30秒发送一次(`HH:mm:29`, `HH:mm:59`)  
 广播 未压缩
 | key			| type		| value	|
@@ -2208,27 +2211,30 @@ SC 删除
 ----
 ### ANCHOR_LOT_AWARD
 [TOP](#直播弹幕)  
-文档更新：2025-01-01  
+文档更新：2026-07-01  
 抽奖(天选时刻) 中奖名单  
 | key		| type	| value	|
 |-|-|-|
 | cmd		| str	| "ANCHOR_LOT_AWARD" |
 | data		| obj	| |
 #### ANCHOR_LOT_AWARD__data
-| key 10			| type	| value	|
+| key 10				| type	| value	|
 |-|-|-|
-| award_dont_popup	| num				| 1 |
-| award_image		| str				| 奖品图像? |
-| award_name		| str				| 奖品名称 |
-| award_num			| num				| 1 |
-| ?award_price_text	| str				| |
-| award_type		| num				| 0 / 1 |
-| award_users		| \[award_num\]obj	| 中奖用户 |
-| id				| num				| 抽奖id |
-| ?ruid				| num				| uid |
-| lot_status		| num				| [lot_status](#others) 2 |
-| url				| str				| URL |
-| web_url			| str				| URL |
+| award_dont_popup		| num				| 1 |
+| award_image			| str				| 奖品图像? |
+| award_name			| str				| 奖品名称 |
+| award_num				| num				| 1 |
+| award_per_capita		| num				| |
+| ?award_price_text		| str				| |
+| award_type			| num				| 0 / 1 |
+| award_users			| \[award_num\]obj	| 中奖用户 |
+| id					| num				| 抽奖id |
+| ?ruid					| num				| uid |
+| lot_status			| num				| [lot_status](#others) 2 |
+| promise_delivery_time	| str				| URL |
+| sponsor_title			| str				| URL |
+| url					| str				| URL |
+| web_url				| str				| URL |
 #### ANCHOR_LOT_AWARD__data__award_users
 | key 8			| type	| value	|
 |-|-|-|
@@ -2467,7 +2473,7 @@ voiceConfig
 #### DANMU_MSG__info__0__15
 | key 3				| type	| value	|
 |-|-|-|
-| extra				| str	| [json](#DANMU_MSG__info__0_15__extra) |
+| extra				| str	| [json](#DANMU_MSG__info__0__15__extra) |
 | mode				| num	| 0 / 3000:LPL / 3006:2025/09/03 / 3014:BNJ2026 | DANMU_ACTIVITY_CONFIG
 | show_player_type	| num	| 0 |
 | user				| obj	| [uinfo](#PUBLIC_uinfo) |
@@ -2631,6 +2637,7 @@ voiceConfig
 "分区错误，直播该游戏请到{X}分区"
 "分区错误，直播该游戏请移至{X}分区直播"
 "禁播游戏"
+"禁止直播境外源，如：浏览境外网站、境外直播等"
 "麦上发言不当，请调整上麦门槛，再次违规将封禁直播间"
 "违反直播规范"
 "未持有相关许可，不允许直播相关内容"
@@ -2638,6 +2645,7 @@ voiceConfig
 "因版权原因，请立即调整"
 "游戏中玩家昵称违反直播规范"
 "游戏中玩家信息违反直播规范"
+"游戏中玩家语聊、玩家昵称、玩家信息、聊天框内容、素材内容存在违规信息"
 "直播互动区含有违规信息，不支持展示互动信息"
 "直播内容不适宜"
 "直播涉及辱骂引战类内容"
@@ -3365,7 +3373,7 @@ timestamp: N×5
 ----
 ### DM_INTERACTION
 [TOP](#直播弹幕)  
-文档更新：2025-04-01  
+文档更新：2026-08-01  
 弹幕互动  
 | key		| type	| value	|
 |-|-|-|
@@ -4069,7 +4077,7 @@ RANK_REM_RANK_NEW
 #### COMBO_SEND__data__receive_user_info
 | key				| type	| value	|
 |-|-|-|
-| uid				| int		| |
+| uid				| num		| |
 | uname				| str		| |
 ```python
 import hashlib
@@ -5875,6 +5883,7 @@ role 0 1 2
 | face_effect_id		| num	| |
 | room_gift_effect_id	| num	| |
 | room_group_effect_id	| num	| |
+| ship_effect_id	| num	| |
 #### USER_TOAST_MSG_V2__data__option
 | key				| type	| value |
 |-|-|-|
@@ -5889,7 +5898,7 @@ role 0 1 2
 {
 	"cmd":"USER_TOAST_MSG_V2",
 	"data":{
-		"effect_info":{"effect_id":9999999999,"face_effect_id":9999999999,"room_effect_id":9999999999,"room_gift_effect_id":0,"room_group_effect_id":9999999999},
+		"effect_info":{"effect_id":9999999999,"face_effect_id":9999999999,"room_effect_id":9999999999,"room_gift_effect_id":0,"room_group_effect_id":9999999999,"ship_effect_id":9999999999},
 		"gift_info":{"gift_id":9999999999},
 		"group_guard_info":null,
 		"guard_info":{"end_time":9999999999,"guard_level":999,"op_type":9999999999,"role_name":"xx","room_guard_count":9999999999,"start_time":9999999999},
@@ -6242,7 +6251,7 @@ TODO!
 ---
 ### RECALL_DANMU_MSG
 [TOP](#直播弹幕)  
-文档更新：2025-01-01  
+文档更新：2026-07-01  
 | key		| type	| value	|
 |-|-|-|
 | cmd		| str	| "RECALL_DANMU_MSG" |
@@ -6251,8 +6260,10 @@ TODO!
 | key			| type	| value	|
 |-|-|-|
 | recall_type	| num	| |
-| data			| num	| |
+| target_id		| num	| |
+| uinfo			| obj	| |
 ```json
+{"cmd":"RECALL_DANMU_MSG","data":{"recall_type":2,"target_id":9999999999,"uinfo":{"uid":9999999999,"base":null,"medal":null,"wealth":null,"title":null,"guard":null,"uhead_frame":null,"guard_leader":null,"anon":null}}}
 {"cmd":"RECALL_DANMU_MSG","data":{"recall_type":2,"target_id":9999999999}}
 {"cmd":"RECALL_DANMU_MSG","data":{"recall_type":3,"target_id":0}}
 ```
@@ -6705,7 +6716,8 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 |-|-|-|
 | data		| xxx	| |
 ```json
-{"cmd":"EFFECT_DANMAKU_MSG","data":{"goods_info":{"action":"投喂","img":"https://s1.hdslb.com/bfs/live/e818c073031f123af8351bc9f3371bb5a26cdfe7.png","name":"一见钟情","num":"x1","prefix":"并且留言：","text":"xxxxxx"},"sender_uinfo":{"base":{"face":"https://i1.hdslb.com/bfs/face/xxx.jpg","name":"xxx","origin_info":{"face":"https://i1.hdslb.com/bfs/face/xxx.jpg","name":"xxx"}},"guard":{"expired_str":"2026-02-xx 23:59:59","level":1},"medal":{"guard_icon":"https://i0.hdslb.com/bfs/live/bf4f5ea4b54ca7bb358dec4e6c4afcc300c12eb9.png","guard_level":1,"is_light":1,"level":111,"name":"yyy","ruid":1111,"score":111},"uid":34,"wealth":{"dm_icon_key":"ChronosWealth_4.png","level":41}}},"msg_id":"xxx:1000:1000","p_is_ack":true,"p_msg_type":1,"send_time":111}
+{"cmd":"EFFECT_DANMAKU_MSG","data":{"goods_info":{"action":"投喂","img":"https://s1.hdslb.com/bfs/live/xxxxxx.png","name":"xxxxxx","num":"x1","prefix":"并且留言：","text":"xxxxxx"},"sender_uinfo":{"base":{"face":"https://i0.hdslb.com/bfs/face/xxx.jpg","name":"xxx","origin_info":{"face":"https://i0.hdslb.com/bfs/face/xxx.jpg","name":"xxx"}},"guard":{"expired_str":"2026-xx-xx 23:59:59","level":11},"medal":{"guard_icon":"https://i0.hdslb.com/bfs/live/xxxxxx.png","guard_level":11,"is_light":1,"level":11,"name":"yyy","ruid":1111,"score":1111},"uid":1111,"wealth":{"level":11}}},"msg_id":"xxx:1000:1000","p_is_ack":true,"p_msg_type":1,"send_time":111}
+{"cmd":"EFFECT_DANMAKU_MSG","data":{"goods_info":{"action":"投喂","img":"https://s1.hdslb.com/bfs/live/xxxxxx.png","name":"xxxxxx","num":"x1","prefix":"并且留言：","text":"xxxxxx"},"sender_uinfo":{"base":{"face":"https://i0.hdslb.com/bfs/face/xxx.jpg","name":"xxx","origin_info":{"face":"https://i0.hdslb.com/bfs/face/xxx.jpg","name":"xxx"}},"guard":{"expired_str":"2026-xx-xx 23:59:59","level":11},"medal":{"guard_icon":"https://i0.hdslb.com/bfs/live/xxxxxx.png","guard_level":11,"is_light":1,"level":11,"name":"yyy","ruid":1111,"score":1111},"uid":1111,"wealth":{"dm_icon_key":"ChronosWealth_4.png","level":11}}},"msg_id":"xxx:1000:1000","p_is_ack":true,"p_msg_type":1,"send_time":111}
 ```
 ---
 ### POPULARITY_STATUS_CHANGE
@@ -6769,6 +6781,7 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 [TOP](#直播弹幕)  
 | key 8						| type		| value	|
 |-|-|-|
+| anon						| null/obj	| |
 | base						| obj		| |
 | uid						| num/str	| uid |
 | medal						| null/obj	| |
@@ -6777,6 +6790,14 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 | guard						| null/obj	| |
 | uhead_frame				| null/obj	| |
 | guard_leader				| null/obj	| 舰队指挥官 |
+#### PUBLIC_uinfo__anon
+| key						| type		| value	|
+|-|-|-|
+| type						| num		| |
+| anon_uid					| str		| |
+| anon_key_ver				| str		| |
+| uinfo_cipher				| str		| |
+| masked					| bool		| |
 #### PUBLIC_uinfo__wealth
 | key						| type		| value	|
 |-|-|-|

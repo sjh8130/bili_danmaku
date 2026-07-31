@@ -7,7 +7,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json
+    simdjson = json  # ty:ignore[invalid-assignment]
 
 from lxml import etree
 from tqdm import tqdm

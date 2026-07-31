@@ -11,9 +11,9 @@ import bs4
 import requests
 from loguru import logger
 
-ssl._create_default_https_context = ssl._create_unverified_context  # noqa: SLF001
-requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]
-with open("../config.json", encoding="utf-8") as fp:
+ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
+requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]  # ty:ignore[unresolved-attribute]
+with open("../config.json", encoding="utf-8") as fp:  # ruff:ignore[builtin-open]
     config = json.load(fp)
 del fp
 AE = config["ae"]
@@ -66,7 +66,7 @@ def _get_posts_page(p: Post) -> Post:
     p.content = content_tag.decode_contents().strip() if content_tag else ""
     # Extract additional items (like media attachments)
     attachment_links = soup.select("a.scrape__attachment-link, div.fileThumb")
-    p.items = ["https://nekohouse.su" + itm.attrs["href"] for itm in attachment_links]  # pyright: ignore[reportOperatorIssue]
+    p.items = ["https://nekohouse.su" + itm.attrs["href"] for itm in attachment_links]  # pyright: ignore[reportOperatorIssue]  # ty:ignore[unsupported-operator]
     return p
 
 
@@ -85,15 +85,15 @@ def _get_user_page(pl: str, user_id: str, pn: int) -> UserPage:
     response = session.get(url, headers=headers, verify=False)
     soup = bs4.BeautifulSoup(response.content, "lxml")
     try:
-        total = int(soup.select(".paginator")[0].small.contents[0].strip().split(" ")[-1])  # pyright: ignore[reportAttributeAccessIssue, reportOptionalMemberAccess]
+        total = int(soup.select(".paginator")[0].small.contents[0].strip().split(" ")[-1])  # pyright: ignore[reportAttributeAccessIssue, reportOptionalMemberAccess]  # ty:ignore[unresolved-attribute]
     except AttributeError:
         total = 0
     posts = []
     for itm in soup.select(".post-card.post-card--preview.post-card--scrape"):
-        post_id = itm.a["href"].split("/")[-1]  # pyright: ignore[reportOptionalSubscript, reportAttributeAccessIssue]
-        pub_time = time.mktime(time.strptime(itm.footer.time["datetime"], "%Y-%m-%d %H:%M:%S%z"))  # pyright: ignore[reportOptionalMemberAccess, reportArgumentType, reportOptionalSubscript]
-        thumb = "https://nekohouse.su" + itm.select(".post-card__image")[0].attrs["src"]  # pyright: ignore[reportOperatorIssue]
-        title = itm.header.text.strip()  # pyright: ignore[reportOptionalMemberAccess]
+        post_id: str = itm.a["href"].split("/")[-1]  # pyright: ignore[reportOptionalSubscript, reportAttributeAccessIssue]  # ty:ignore[not-subscriptable, unresolved-attribute]
+        pub_time: int | float = time.mktime(time.strptime(itm.footer.time["datetime"], "%Y-%m-%d %H:%M:%S%z"))  # pyright: ignore[reportOptionalMemberAccess, reportArgumentType, reportOptionalSubscript]  # ty:ignore[invalid-argument-type, not-subscriptable, unresolved-attribute]
+        thumb: str = "https://nekohouse.su" + itm.select(".post-card__image")[0].attrs["src"]  # pyright: ignore[reportOperatorIssue]  # ty:ignore[unsupported-operator]
+        title: str = itm.header.text.strip()  # pyright: ignore[reportOptionalMemberAccess]  # ty:ignore[unresolved-attribute]
         posts.append(Post(platform=pl, user_id=user_id, post_id=post_id, pub_time=pub_time, thumb=thumb, title=title))
     return UserPage(total=total, posts=posts)
 
@@ -206,5 +206,5 @@ if __name__ == "__main__":
     session = requests.Session()
     try:
         _main()
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:  # ruff:ignore[blind-except]
         logger.exception(e)
