@@ -81,7 +81,7 @@ def p_main(in_path: Path) -> dict[str, Any]:
                 else:
                     item: dict = simdjson.loads(line)
                 # item: dict = simdjson.loads(line[line.find("{") :])
-            except Exception:  # ruff:ignore[blind-except, try-except-continue]
+            except Exception:  # ruff:ignore[try-except-continue]
                 continue
             _a(item.get("CMD", "__ERR_NO_CMD__"), item)
     return result

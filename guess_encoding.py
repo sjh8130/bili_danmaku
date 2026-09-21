@@ -1,6 +1,6 @@
-from typing import Any
 import contextlib
 from dataclasses import dataclass
+from typing import Any
 
 ALL_UNICODE_ENCODINGS = [
     "ascii",
@@ -198,11 +198,11 @@ def _main() -> None:
             for i in last:
                 last2.update(guess_encoding(i.tostr()))
             for x in sorted(last):
-                safe_print(x.tostr())
+                safe_print(x.tostr())  # ty: ignore[invalid-argument-type]
         else:
             last = guess_encoding(inn)
             for x in sorted(last):
-                safe_print(x.tostr())
+                safe_print(x.tostr())  # ty: ignore[invalid-argument-type]
         print("#" * 120)
 
 

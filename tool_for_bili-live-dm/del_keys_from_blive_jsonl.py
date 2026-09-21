@@ -439,6 +439,6 @@ if __name__ == "__main__":
             _clean_dm(file)
     except KeyboardInterrupt:
         print()
-    except Exception as e:  # ruff:ignore[blind-except]
+    except Exception as e:
         _log.exception(e)
         # time.sleep(10)

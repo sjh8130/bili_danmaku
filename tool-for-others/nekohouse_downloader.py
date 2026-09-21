@@ -118,7 +118,7 @@ def _aria2_downloader(path: Path, url: str) -> None:
     session.post("http://127.0.0.1:6800/jsonrpc", json=param)
 
 
-def _get_users(p, u) -> tuple[str, str]:
+def _get_users(p: str, u: str) -> tuple[str, str]:
     U = "https://nekohouse.su/api/creators"
     F = Path("Z:\\creators").resolve()
     H = {
@@ -206,5 +206,5 @@ if __name__ == "__main__":
     session = requests.Session()
     try:
         _main()
-    except Exception as e:  # ruff:ignore[blind-except]
+    except Exception as e:
         logger.exception(e)

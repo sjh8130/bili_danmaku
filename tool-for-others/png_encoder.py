@@ -27,9 +27,10 @@ except ImportError:
 
 # PNG signature
 _PNG_SIGNATURE = b"\x89PNG\x0d\x0a\x1a\x0a"
-_BRD_S32 = 2**32 - 1
-_BRD_S16 = 2**16 - 1
-_BRD_S8 = 2**8 - 1
+_BRD_S32 = 2**31 - 1
+_BRD_U32 = 2**32 - 1
+_BRD_U16 = 2**16 - 1
+_BRD_U8 = 2**8 - 1
 _NULL_SEPARATOR = b"\x00"
 
 
@@ -87,7 +88,7 @@ class ColorType(IntEnum):
 _ALLOWED_DEPTH_LIST: dict[ColorType | int, list[int]] = {
     ColorType.GRAY: [1, 2, 4, 8, 16],
     ColorType.TRUECOLOR: [8, 16],
-    ColorType.INDEXED_COLOR: [1, 2, 4, 8, 16],
+    ColorType.INDEXED_COLOR: [1, 2, 4, 8],
     ColorType.GRAY_ALPHA: [8, 16],
     ColorType.TRUECOLOR_WITH_ALPHA: [8, 16],
     ColorType.GRAY.value: [1, 2, 4, 8, 16],
@@ -123,8 +124,11 @@ class CompressionLevel(IntEnum):
     LV_8 = 8
     LV_9 = 9
     Z_BEST_SPEED = zlib.Z_BEST_SPEED
+    "zlib.Z_BEST_SPEED"
     Z_NO_COMPRESSION = zlib.Z_NO_COMPRESSION
+    "zlib.Z_NO_COMPRESSION"
     Z_BEST_COMPRESSION = zlib.Z_BEST_COMPRESSION
+    "zlib.Z_BEST_COMPRESSION"
     X_OXIPNG = 233
     MAX = zlib.Z_BEST_COMPRESSION
 
@@ -212,6 +216,7 @@ class Palette(NamedTuple):
 
 class P1:
     compression_level = CompressionLevel.LV_9
+    all_chunks: list[bytes]
     apng_seq = 0
     color_type: ColorType
     data: bytes = b""
@@ -219,10 +224,12 @@ class P1:
     def __init__(self, compression_level: CompressionLevel) -> None:
         self.compression_level = CompressionLevel(compression_level)
         self.data += _PNG_SIGNATURE
+        self.all_chunks = []
 
     def _sign(self, chunk_type: bytes | str, data: bytes, /) -> bytes:
         if isinstance(chunk_type, str):
             chunk_type = chunk_type.encode("utf-8")
+        self.all_chunks.append(chunk_type)
         chunk_length = len(data)
         chunk_crc = struct.pack(">I", zlib.crc32(chunk_type + data, 0) & 0xFFFFFFFF)
         # logger.debug(f"chunk_type={str(chunk_type, 'utf-8')}, {chunk_length=}")
@@ -230,46 +237,17 @@ class P1:
         self.data += signed_data
         return signed_data
 
-    def IHDR(
-        self,
-        width: int,
-        height: int,
-        bit_depth: int,
-        color_type: ColorType,
-        compression_method: int = 0,
-        filter_method: int = 0,
-        interlace_method: int = 0,
-    ) -> bytes:
-        data = struct.pack(
-            ">IIBBBBB",
-            width,
-            height,
-            bit_depth,
-            color_type,
-            compression_method,
-            filter_method,
-            interlace_method,
-        )
+    def IHDR(self, width: int, height: int, bit_depth: int, color_type: ColorType, compression_method: int = 0, filter_method: int = 0, interlace_method: int = 0) -> bytes:
+        data = struct.pack(">IIBBBBB", width, height, bit_depth, color_type, compression_method, filter_method, interlace_method)
         return self._sign(_CHUNK_TYPE.IHDR, data)
 
     def PLTE(self, palette: list[Palette]) -> bytes:
         if 0 >= len(palette) > 256:
             raise ValueError
-        data = b"".join([struct.pack(">BBB", color[0], color[1], color[2]) for color in palette])
+        data: bytes = b"".join([struct.pack(">BBB", *color) for color in palette])
         return self._sign(_CHUNK_TYPE.PLTE, data)
 
-    def XDAT(
-        self,
-        image_data: bytes,
-        width: int,
-        height: int,
-        bit_depth: int,
-        color_type: ColorType,
-        chunk_size: int,
-        *,
-        apng: bool = False,
-    ) -> None:
-        compressor = zlib.compressobj(self.compression_level, wbits=15, memLevel=9)
+    def XDAT(self, image_data: bytes, width: int, height: int, bit_depth: int, color_type: ColorType, chunk_size: int, *, apng: bool = False) -> list[bytes]:
         match color_type:
             case 0:
                 if bit_depth == 1:
@@ -327,15 +305,16 @@ class P1:
             row = image_data[row_start:row_end]
             filtered_data.append(0)
             filtered_data.extend(row)
-        compressed_data = zlib.compress(filtered_data)
-        compressor.flush()
+        compressed_data = zlib.compress(filtered_data, self.compression_level, wbits=15)
+        ret: list[bytes] = []
         for i in range(0, len(compressed_data), chunk_size):
             chunk_data = compressed_data[i : i + chunk_size]
             if apng:
-                self._sign(_CHUNK_TYPE.fdAT, struct.pack(">I", self.apng_seq) + chunk_data)
+                ret.append(self._sign(_CHUNK_TYPE.fdAT, struct.pack(">I", self.apng_seq) + chunk_data))
                 self.apng_seq += 1
             else:
-                self._sign(_CHUNK_TYPE.IDAT, chunk_data)
+                ret.append(self._sign(_CHUNK_TYPE.IDAT, chunk_data))
+        return ret
 
     def IEND(self) -> bytes:
         return self._sign(b"IEND", b"")
@@ -351,10 +330,7 @@ class P1:
         data = profile_name.encode("utf-8") + _NULL_SEPARATOR + profile_data
         return self._sign(_CHUNK_TYPE.iCCP, data)
 
-    def sRGB(
-        self,
-        rendering_intent: _SRGB_RENDERING_INTENT = _SRGB_RENDERING_INTENT.PERCEPTUAL,
-    ) -> bytes:
+    def sRGB(self, rendering_intent: _SRGB_RENDERING_INTENT = _SRGB_RENDERING_INTENT.PERCEPTUAL) -> bytes:
         data = struct.pack(">B", rendering_intent)
         return self._sign(_CHUNK_TYPE.sRGB, data)
 
@@ -362,29 +338,8 @@ class P1:
         data = struct.pack(">II", num_frames, num_plays)
         return self._sign(_CHUNK_TYPE.acTL, data)
 
-    def fcTL(
-        self,
-        width: int,
-        height: int,
-        x_offset: int,
-        y_offset: int,
-        delay_num: int = 1,
-        delay_den: int = 30,
-        dispose_op: Disposal = Disposal.OP_NONE,
-        blend_op: Blend = Blend.OP_SOURCE,
-    ) -> bytes:
-        data = struct.pack(
-            ">IiiiiHHBB",
-            self.apng_seq,
-            width,
-            height,
-            x_offset,
-            y_offset,
-            delay_num,
-            delay_den,
-            dispose_op,
-            blend_op,
-        )
+    def fcTL(self, width: int, height: int, x_offset: int, y_offset: int, delay_num: int = 1, delay_den: int = 30, dispose_op: Disposal = Disposal.OP_NONE, blend_op: Blend = Blend.OP_SOURCE) -> bytes:
+        data = struct.pack(">IiiiiHHBB", self.apng_seq, width, height, x_offset, y_offset, delay_num, delay_den, dispose_op, blend_op)
         self.apng_seq += 1
         return self._sign(_CHUNK_TYPE.fcTL, data)
 
@@ -393,7 +348,7 @@ class P1:
         return self._sign(_CHUNK_TYPE.tEXt, data)
 
     def zTXt(self, keyword: str, text: str) -> bytes:
-        data = keyword.encode("utf-8") + _NULL_SEPARATOR * 2 + zlib.compress(text.encode("utf-8"), CompressionLevel.LV_9)
+        data = keyword.encode("utf-8") + _NULL_SEPARATOR + b"\x00" + zlib.compress(text.encode("utf-8"), CompressionLevel.LV_9)
         return self._sign(_CHUNK_TYPE.zTXt, data)
 
     def iTXt(self, keyword: str, text: str, language_tag: str = "", translated_keyword: str = "", *, compression_flag: bool = False) -> bytes:
@@ -417,12 +372,7 @@ class P1:
         )
         return self._sign(_CHUNK_TYPE.iTXt, data)
 
-    def pHYs(
-        self,
-        pixels_per_unit_x: int,
-        pixels_per_unit_y: int,
-        unit: _PHYS_UNIT = _PHYS_UNIT.PHYS_UNIT_METER,
-    ) -> bytes:
+    def pHYs(self, pixels_per_unit_x: int, pixels_per_unit_y: int, unit: _PHYS_UNIT = _PHYS_UNIT.PHYS_UNIT_METER) -> bytes:
         data = struct.pack(">IIB", pixels_per_unit_x, pixels_per_unit_y, _PHYS_UNIT(unit).value)
         return self._sign(_CHUNK_TYPE.pHYs, data)
 
@@ -459,12 +409,11 @@ def create_png(
     if apng:
         x.acTL(num_frames, loop_times)
         num_frames = len(image_data) if num_frames == -1 else num_frames
-    x.XDAT(image_data[0], width, height, bit_depth, color_type, chunk_size)
-    apng_include_first_frame = False
     if apng and apng_include_first_frame:
         x.fcTL(width, height, 0, 0, delay_num, delay_den)
+    x.XDAT(image_data[0], width, height, bit_depth, color_type, chunk_size)
     if apng:
-        for idx in trange(0, num_frames):
+        for idx in trange(int(apng_include_first_frame), num_frames):
             x.fcTL(width, height, 0, 0, delay_num, delay_den)
             x.XDAT(image_data[idx], width, height, bit_depth, color_type, chunk_size, apng=True)
     x.IEND()
@@ -491,14 +440,16 @@ def encode_tile_image_to_apng(
     tile_height: int,
     chunk_size: int = 1048576,
     frame_cont: int = -1,
-    fps: int = 30,
+    delay_num: int = 1,
+    delay_den: int = 30,
     *,
     remove_alpha: bool = False,
+    **kwargs,
 ) -> None:
-    if path_in == path_out:
-        raise Exception(f"{path_in}=={path_out}::{path_in=}{path_out=}")
-    path_in = Path(path_in)
-    path_out = Path(path_out)
+    path_in = Path(path_in).resolve()
+    path_out = Path(path_out).resolve()
+    if path_in == path_out and not kwargs.get("override"):
+        raise ValueError(f"Input and output paths must be different: {path_in} == {path_out}")
     remove_alpha = bool(remove_alpha)
     logger.info(f"{path_in=},{path_out=}")
     image: Image.Image = Image.open(path_in).convert("RGB" if remove_alpha else "RGBA")
@@ -525,14 +476,15 @@ def encode_tile_image_to_apng(
         chunk_size=chunk_size,
         apng=True,
         num_frames=fc,
-        delay_num=1,
-        delay_den=fps,
+        delay_num=delay_num,
+        delay_den=delay_den,
         loop_times=0,
         bit_depth=8,
         color_type=ColorType.RGB24 if remove_alpha else ColorType.RGBA32,
         compression_level=CompressionLevel.MAX,
+        apng_include_first_frame=True,
     )
-    path_out.write_bytes(r)
+    write(path_out, r)
 
 
 def recompress_png(png_path: Path, chunk_size: int = 1048576, compression_level: CompressionLevel = CompressionLevel.LV_9) -> None:
@@ -620,13 +572,13 @@ def write(path: Path, data: str | bytes) -> None:
 if __name__ == "__main__":
     try:
         encode_tile_image_to_apng(
-            path_in=Path("A:\\.png"),
-            path_out=Path("Z:\\.png"),
-            tile_width=256,
-            tile_height=256,
-            fps=30,
+            path_in=Path("Z:\\ExSmallBoss016Big.png"),
+            path_out=Path("Z:\\A_ExSmallBoss016Big.png"),
+            tile_width=128,
+            tile_height=128,
+            delay_num=1,
+            delay_den=30,
             frame_cont=120,
-            remove_alpha=False,
         )
     except KeyboardInterrupt:
         print()

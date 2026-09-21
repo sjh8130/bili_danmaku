@@ -105,7 +105,7 @@ if __name__ == "__main__":
     start_time = time.time()
     try:
         _main(in_path, out_path)
-    except Exception as e:  # ruff:ignore[blind-except]
+    except Exception as e:
         print(e)
     finally:
         total_time = time.time() - start_time

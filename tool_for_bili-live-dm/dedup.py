@@ -14,7 +14,7 @@ from tqdm import tqdm
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 _E_MD5 = "d41d8cd98f00b204e9800998ecf8427e"
 _logger = logger.bind(user="deduplicate jsonl")
@@ -80,6 +80,8 @@ def _deduplicate_it(itm: dict[str, Any], timestamp: Decimal, str_itm: str) -> bo
             id_1 = f"""{cmd}${data.get("rnd", 0)}${data.get("uid", 0)}${data["uname"]}${msg_id}"""
             if not (data.get("uid", 0) == 0 and check_username(data["uname"])):
                 id_2 = f"""{cmd}${data.get("rnd", 0)}$0${data["uname"][0]}***${msg_id}"""
+        case "SEND_GIFT_V2":
+            id_1 = f"""{cmd}${data["pb"]}${msg_id}"""
         case "COMBO_SEND":
             id_1 = f"""{cmd}${data["batch_combo_id"]}${data["combo_id"]}${msg_id}"""
             # _t1, _t2 = gift_id_recover(data["batch_combo_id"], data["combo_id"])

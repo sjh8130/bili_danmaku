@@ -59,7 +59,7 @@ class _H(TypedDict):
 
 
 def _X(b: requests.Session, d: int | str) -> bytes:
-    global _a  # ruff:ignore[global-statement]
+    global _a
     retry = 0
     while retry < 10:
         try:

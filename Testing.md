@@ -6781,7 +6781,6 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 [TOP](#直播弹幕)  
 | key 8						| type		| value	|
 |-|-|-|
-| anon						| null/obj	| |
 | base						| obj		| |
 | uid						| num/str	| uid |
 | medal						| null/obj	| |
@@ -6790,6 +6789,10 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 | guard						| null/obj	| |
 | uhead_frame				| null/obj	| |
 | guard_leader				| null/obj	| 舰队指挥官 |
+| anon						| null/obj	| |
+| bubble_box				| null/obj	| |
+| dm_config					| null/obj	| |
+| name_color				| null/	| |
 #### PUBLIC_uinfo__anon
 | key						| type		| value	|
 |-|-|-|
@@ -6822,6 +6825,18 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 |-|-|-|
 | id						| num		| |
 | frame_img					| str		| |
+#### PUBLIC_uinfo__bubble_box
+| key						| type		| value	|
+|-|-|-|
+| color						| str		| |
+| id						| num		| |
+| old_id					| num		| |
+#### PUBLIC_uinfo__dm_config
+| key						| type		| value	|
+|-|-|-|
+| color						| num		| |
+| length					| num		| |
+| mode						| num		| |
 #### PUBLIC_uinfo__medal
 | key						| type		| value	|
 |-|-|-|

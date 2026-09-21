@@ -31,7 +31,7 @@ _a = 0
 
 
 def _downloader(pn: int | str, item_id: int | str, ps: int | str) -> bytes:
-    global _a  # ruff:ignore[global-statement]
+    global _a
     retries = 0
     item_id = str(item_id)
     while retries < MAX_RETRY:

@@ -390,7 +390,7 @@ def _I(a: str) -> None:
             f = 9999
         case "0":
             d = 1
-            e = 75500
+            e = 76000
             f = 77000
         case "1":
             e = 100000001
@@ -405,8 +405,8 @@ def _I(a: str) -> None:
             f = 337000001
         case "4":
             e = 400000001
-            e = 416000001
-            f = 418000001
+            e = 410000001
+            f = 424000001
         case _:
             raise ValueError
     with requests.Session() as g, tqdm(total=int((f - e) / d) + 1, initial=0, bar_format=_M) as h:
@@ -454,7 +454,7 @@ def _N(j: str) -> None:
             m = 540
         case "4":
             k = range(400000000, 499999999)
-            m = 150
+            m = 300
         case _:
             raise ValueError
     h: list[int] = json.loads(open(BP + f"{TRASH}.json", encoding="utf-8").read())  # ruff:ignore[builtin-open, open-file-with-context-handler]

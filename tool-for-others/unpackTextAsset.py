@@ -14,7 +14,7 @@ PropNameMap = {
 }
 
 
-def unpackTextAsset(file_bytes: bytes, debug_name: str):
+def unpackTextAsset(file_bytes: bytes, debug_name: str) -> list:
     file = BytesIO(file_bytes)
     offset = 0
     prop_count = struct.unpack("<I", file.read(4))[0]

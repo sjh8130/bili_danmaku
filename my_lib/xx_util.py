@@ -55,7 +55,7 @@ def sort_list_dict(ld: Sequence[Mapping[str, _T2]], k1: str = "item_id", k2: str
     items_with_k2 = [item for item in list_temp if item[k1] in invalid_values]
     items_with_k1.sort(key=operator.itemgetter(k1))
     items_with_k2.sort(key=operator.itemgetter(k2))
-    ld[:] = items_with_k1 + items_with_k2  # pyright: ignore[reportIndexIssue]  # ty:ignore[invalid-assignment]
+    ld[:] = items_with_k1 + items_with_k2  # pyright: ignore[reportIndexIssue]  # ty: ignore[invalid-assignment]
     return items_with_k1 + items_with_k2
 
 
@@ -83,11 +83,11 @@ def sort_ld(ld: list[dict[_T, _T2]], key: str = "id", reverse: bool = False) -> 
 
 
 def del_keys(d: Mapping[str, Any] | Sequence[Any], k: str, v: Any = None, operator: OPR = OPR.EQ, *, recursive: bool = True, loop_detect: set[int] | None = None) -> None:
-    if isinstance(d, dict) and k in d and (type(d[k]) is type(v) or operator in {OPR.IN, OPR.ANY, OPR.FALSE_CMP}):  # ty:ignore[invalid-argument-type]
+    if isinstance(d, dict) and k in d and (type(d[k]) is type(v) or operator in {OPR.IN, OPR.ANY, OPR.FALSE_CMP}):
         match operator:
             case OPR.EQ:
                 if d.get(k) == v:
-                    d.pop(k)  # ty:ignore[invalid-argument-type]
+                    d.pop(k)
             case OPR.IN:
                 if d.get(k) in v:
                     d.pop(k, None)
@@ -97,41 +97,41 @@ def del_keys(d: Mapping[str, Any] | Sequence[Any], k: str, v: Any = None, operat
             case OPR.ANY:
                 d.pop(k, None)
             case OPR.GT:
-                if isinstance(d[k], (int, float)) and d[k] > v:  # ty:ignore[invalid-argument-type]
-                    del d[k]  # ty:ignore[not-subscriptable]
+                if isinstance(d[k], (int, float)) and d[k] > v:
+                    del d[k]
                 else:
                     pass
                     # raise ValueError(f"{d}|{k}|{operator}|{v}")
             case OPR.LT:
-                if isinstance(d[k], (int, float)) and d[k] < v:  # ty:ignore[invalid-argument-type]
-                    del d[k]  # ty:ignore[not-subscriptable]
+                if isinstance(d[k], (int, float)) and d[k] < v:
+                    del d[k]
                 else:
                     pass
                     # raise ValueError(f"{d}|{k}|{operator}|{v}")
             case OPR.GEQ:
-                if isinstance(d[k], (int, float)) and d[k] >= v:  # ty:ignore[invalid-argument-type]
-                    del d[k]  # ty:ignore[not-subscriptable]
+                if isinstance(d[k], (int, float)) and d[k] >= v:
+                    del d[k]
                 else:
                     pass
                     # raise ValueError(f"{d}|{k}|{operator}|{v}")
             case OPR.LEQ:
-                if isinstance(d[k], (int, float)) and d[k] <= v:  # ty:ignore[invalid-argument-type]
-                    del d[k]  # ty:ignore[not-subscriptable]
+                if isinstance(d[k], (int, float)) and d[k] <= v:
+                    del d[k]
                 else:
                     pass
                     # raise ValueError(f"{d}|{k}|{operator}|{v}")
             case OPR.NEQ:
                 if d.get(k) != v:
-                    d.pop(k)  # ty:ignore[invalid-argument-type]
+                    d.pop(k)
             case OPR.NIN:
-                if d[k] not in v:  # ty:ignore[invalid-argument-type]
-                    d.pop(k)  # ty:ignore[invalid-argument-type]
+                if d[k] not in v:
+                    d.pop(k)
             case OPR.IS:
                 if d.get(k) is v:
-                    d.pop(k)  # ty:ignore[invalid-argument-type]
+                    d.pop(k)
             case OPR.NIS:
                 if d.get(k) is not v:
-                    d.pop(k)  # ty:ignore[invalid-argument-type]
+                    d.pop(k)
             case _:
                 raise Exception("*ToDo")
     if not recursive:
@@ -143,7 +143,7 @@ def del_keys(d: Mapping[str, Any] | Sequence[Any], k: str, v: Any = None, operat
     loop_detect.add(id(d))
     for value in d.values() if isinstance(d, dict) else d:
         if isinstance(value, (dict, list)):
-            del_keys(value, k, v, operator, recursive=recursive, loop_detect=loop_detect)  # ty:ignore[invalid-argument-type]
+            del_keys(value, k, v, operator, recursive=recursive, loop_detect=loop_detect)
 
 
 def replace_str(d: Mapping[Any, Any] | list[str], old: str, new: str, count: int = -1, *, recursive: bool = True) -> None:
@@ -157,7 +157,7 @@ def replace_str(d: Mapping[Any, Any] | list[str], old: str, new: str, count: int
         elif isinstance(d, list):
             for index, val in enumerate(d):
                 if isinstance(val, str):
-                    d[index] = val.replace(old, new, count)  # ty:ignore[invalid-assignment]
+                    d[index] = val.replace(old, new, count)
         return
     if isinstance(d, dict):
         for key, val in d.items():
@@ -168,9 +168,9 @@ def replace_str(d: Mapping[Any, Any] | list[str], old: str, new: str, count: int
     elif isinstance(d, list):
         for index, val in enumerate(d):
             if isinstance(val, str):
-                d[index] = d[index].replace(old, new, count)  # ty:ignore[invalid-assignment]
+                d[index] = d[index].replace(old, new, count)
             elif isinstance(val, (dict, list)):
-                replace_str(val, old, new, count, recursive=recursive)  # ty:ignore[invalid-argument-type]
+                replace_str(val, old, new, count, recursive=recursive)
 
 
 def replace_str_regexp(d: Mapping[Any, Any] | list[str], old: str, new: str, count: int = -1, *, recursive: bool = True) -> None:
@@ -184,7 +184,7 @@ def replace_str_regexp(d: Mapping[Any, Any] | list[str], old: str, new: str, cou
         elif isinstance(d, list):
             for index, val in enumerate(d):
                 if isinstance(val, str):
-                    d[index] = val.replace(old, new, count)  # ty:ignore[invalid-assignment]
+                    d[index] = val.replace(old, new, count)
         return
     if isinstance(d, dict):
         for key, val in d.items():
@@ -195,6 +195,6 @@ def replace_str_regexp(d: Mapping[Any, Any] | list[str], old: str, new: str, cou
     elif isinstance(d, list):
         for index, val in enumerate(d):
             if isinstance(val, str):
-                d[index] = d[index].replace(old, new, count)  # ty:ignore[invalid-assignment]
+                d[index] = d[index].replace(old, new, count)
             elif isinstance(val, (dict, list)):
-                replace_str_regexp(val, old, new, count, recursive=recursive)  # ty:ignore[invalid-argument-type]
+                replace_str_regexp(val, old, new, count, recursive=recursive)
