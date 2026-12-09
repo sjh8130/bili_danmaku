@@ -1,5 +1,5 @@
 import dataclasses
-import datetime
+import datetime as dt
 import json
 import re
 import ssl
@@ -12,7 +12,7 @@ import requests
 from loguru import logger
 
 ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
-requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]  # ty:ignore[unresolved-attribute]
+requests.packages.urllib3.disable_warnings()    # ty:ignore[missing-attribute]
 with open("../config.json", encoding="utf-8") as fp:  # ruff:ignore[builtin-open]
     config = json.load(fp)
 del fp
@@ -52,11 +52,11 @@ def _escape_path(s: str) -> str:
 def _get_posts_page(p: Post) -> Post:
     url = f"https://nekohouse.su/{p.platform}/user/{p.user_id}/post/{p.post_id}"
     headers = {
-        "Accept-Encoding": AE,
+        **AE,
         "Connection": "keep-alive",
         "Host": "nekohouse.su",
         "Referer": f"https://nekohouse.su/{p.platform}/user/{p.user_id}",
-        "User-Agent": UA,
+        **UA,
     }
     logger.info(f"[getPostsPage] {p.platform} {p.user_id} {p.post_id}")
     response = session.get(url, headers=headers, verify=False)
@@ -66,7 +66,7 @@ def _get_posts_page(p: Post) -> Post:
     p.content = content_tag.decode_contents().strip() if content_tag else ""
     # Extract additional items (like media attachments)
     attachment_links = soup.select("a.scrape__attachment-link, div.fileThumb")
-    p.items = ["https://nekohouse.su" + itm.attrs["href"] for itm in attachment_links]  # pyright: ignore[reportOperatorIssue]  # ty:ignore[unsupported-operator]
+    p.items = ["https://nekohouse.su" + itm.attrs["href"] for itm in attachment_links]  # ty:ignore[unsupported-operator]
     return p
 
 
@@ -74,26 +74,26 @@ def _get_user_page(pl: str, user_id: str, pn: int) -> UserPage:
     offset = f"?o={pn * 50}" if pn > 0 else ""
     url = f"https://nekohouse.su/{pl}/user/{user_id}{offset}"
     headers = {
-        "Accept-Encoding": AE,
+        **AE,
         "Connection": "keep-alive",
         "DNT": "1",
         "Host": "nekohouse.su",
         "Referer": f"https://nekohouse.su/{pl}/user/{user_id}",
-        "User-Agent": UA,
+        **UA,
     }
     logger.info(f"[getUserPage] {pl} {user_id} {pn}")
     response = session.get(url, headers=headers, verify=False)
     soup = bs4.BeautifulSoup(response.content, "lxml")
     try:
-        total = int(soup.select(".paginator")[0].small.contents[0].strip().split(" ")[-1])  # pyright: ignore[reportAttributeAccessIssue, reportOptionalMemberAccess]  # ty:ignore[unresolved-attribute]
+        total = int(soup.select(".paginator")[0].small.contents[0].strip().split(" ")[-1])  # ty:ignore[missing-attribute, missing-union-attribute]
     except AttributeError:
         total = 0
     posts = []
     for itm in soup.select(".post-card.post-card--preview.post-card--scrape"):
-        post_id: str = itm.a["href"].split("/")[-1]  # pyright: ignore[reportOptionalSubscript, reportAttributeAccessIssue]  # ty:ignore[not-subscriptable, unresolved-attribute]
-        pub_time: int | float = time.mktime(time.strptime(itm.footer.time["datetime"], "%Y-%m-%d %H:%M:%S%z"))  # pyright: ignore[reportOptionalMemberAccess, reportArgumentType, reportOptionalSubscript]  # ty:ignore[invalid-argument-type, not-subscriptable, unresolved-attribute]
-        thumb: str = "https://nekohouse.su" + itm.select(".post-card__image")[0].attrs["src"]  # pyright: ignore[reportOperatorIssue]  # ty:ignore[unsupported-operator]
-        title: str = itm.header.text.strip()  # pyright: ignore[reportOptionalMemberAccess]  # ty:ignore[unresolved-attribute]
+        post_id: str = itm.a["href"].split("/")[-1]  # ty:ignore[not-subscriptable, missing-union-attribute]
+        pub_time: int | float = time.mktime(time.strptime(itm.footer.time["datetime"], "%Y-%m-%d %H:%M:%S%z"))  # ty:ignore[invalid-argument-type, not-subscriptable, missing-union-attribute]
+        thumb: str = "https://nekohouse.su" + itm.select(".post-card__image")[0].attrs["src"]  # ty:ignore[unsupported-operator]
+        title: str = itm.header.text.strip()  # ty: ignore[missing-union-attribute]
         posts.append(Post(platform=pl, user_id=user_id, post_id=post_id, pub_time=pub_time, thumb=thumb, title=title))
     return UserPage(total=total, posts=posts)
 
@@ -111,7 +111,7 @@ def _aria2_downloader(path: Path, url: str) -> None:
             {
                 "dir": str(path),
                 "remote-time": "true",
-                "user-agent": UA,
+                "user-agent": UA["User-Agent"],
             },
         ],
     }
@@ -122,11 +122,11 @@ def _get_users(p: str, u: str) -> tuple[str, str]:
     U = "https://nekohouse.su/api/creators"
     F = Path("Z:\\creators").resolve()
     H = {
-        "Accept-Encoding": AE,
+        **AE,
         "Connection": "keep-alive",
         "Host": "nekohouse.su",
         "Referer": "https://nekohouse.su/",
-        "User-Agent": UA,
+        **UA,
     }
     data: list[dict]
     if not F.exists():
@@ -145,8 +145,8 @@ def _get_users(p: str, u: str) -> tuple[str, str]:
 
 def _get_posts_file(bp: Path, p: Post) -> None:
     logger.info(f"[getPostsFile] {p.platform} {p.post_id} {p.title}")
-    tz = datetime.timezone(datetime.timedelta(milliseconds=0))
-    date = datetime.datetime.fromtimestamp(p.pub_time, tz).strftime("%Y%m%d")
+    tz = dt.timezone(dt.timedelta(milliseconds=0))
+    date = dt.datetime.fromtimestamp(p.pub_time, tz).strftime("%Y%m%d")
     path = bp / f"[{date}] [{p.post_id}] {_escape_path(p.title)}"
     for i in p.items:
         _aria2_downloader(path, i)

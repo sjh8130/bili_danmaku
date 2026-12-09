@@ -10,7 +10,7 @@ from tqdm import tqdm
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 _log = logger.bind(user="dek_key jsonl")
 # raise Exception("*todo")
@@ -277,7 +277,7 @@ def _clean_dm(a: str) -> None:
             e = f.find("{")
             b = f[:e]
             c = ((b.replace(".", "") + "0000000000000")[:13]).lstrip("0")
-            d: dict = simdjson.loads(f[e:])
+            d: dict = simdjson.loads(f[e:])  # ty: ignore[invalid-assignment]
             # complex region
             _del_keys_prep(d, "contribution_v2", E_1, OPR.EQ)
             _del_keys_prep(d, "contribution", E_2, OPR.EQ)

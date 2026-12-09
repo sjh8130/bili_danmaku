@@ -6,7 +6,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 
 from filter2 import FILTER2
@@ -21,7 +21,7 @@ def _main(in_paths: list[str], out_path: Path) -> None:
         return
     try:
         with out_path.open(encoding="utf-8") as fp:
-            final_write = simdjson.load(fp)
+            final_write: dict = simdjson.load(fp)  # ty: ignore[invalid-assignment]
     except FileNotFoundError:
         final_write = {}
     except json.JSONDecodeError as e:
@@ -44,7 +44,7 @@ def _main(in_paths: list[str], out_path: Path) -> None:
                 #     continue
                 left_pos = line.find("{")
                 try:
-                    cmd: dict = simdjson.loads(line[left_pos:])
+                    cmd: dict = simdjson.loads(line[left_pos:])  # ty: ignore[invalid-assignment]
                 except json.JSONDecodeError:
                     print(lineno)
                     if not is_err:
@@ -86,7 +86,7 @@ def _main(in_paths: list[str], out_path: Path) -> None:
                     final_write[dm_text] += 1
                 except KeyError:
                     final_write[dm_text] = 1
-    if in_path == out_path:  # pyright: ignore[reportPossiblyUnboundVariable]
+    if in_path == out_path:
         for fw in FILTER_WORDS:
             final_write.pop(fw, None)
             final_write.pop(fw.lower(), None)

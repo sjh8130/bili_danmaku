@@ -8,7 +8,7 @@ from typing import TypedDict
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 
 class TYP_FilePackets(TypedDict):
@@ -66,7 +66,7 @@ class FFProbeFile:
     def __init__(self, packet_list: TYP_FFProbeFile) -> None:
         if packet_list is None:
             self.packets = []
-        self.packets = [FFProbeFilePackets(d) for d in packet_list.get("packets")]  # pyright: ignore[reportArgumentType]
+        self.packets = [FFProbeFilePackets(d) for d in packet_list.get("packets")]
 
     def __len__(self) -> int:
         return len(self.packets)
@@ -79,7 +79,7 @@ def _main() -> None:
     """FFprobe json[data-hash] to txt."""
     in_path = Path(sys.argv[1])
     with in_path.open(encoding="utf-8") as fp:
-        d: FFProbeFile = FFProbeFile(simdjson.load(fp))
+        d: FFProbeFile = FFProbeFile(simdjson.load(fp))  # ty: ignore[invalid-argument-type]
     if not d:
         sys.exit()
     switch = False

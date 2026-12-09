@@ -484,7 +484,7 @@ posY_2 = Math.round(posY / 375 * 100)
 | CNY_OFFICIAL_RELAY_ROOM_ONLINE		| [✅](#CNY_OFFICIAL_RELAY_ROOM_ONLINE)		| 2026春节专用 |
 | CNY_REDPACKET							| [❌](#CNY_REDPACKET)						| |
 | CNY_SESSION_CHANGE					| [✅](#CNY_SESSION_CHANGE)					| 2025春节专用 |
-| COLLABORATION_LIVE_INFO				| [✅](#COLLABORATION_LIVE_INFO)				| |
+| COLLABORATION_LIVE_INFO				| [✅](#COLLABORATION_LIVE_INFO)				| 联合直播 |
 | COLLABORATION_LIVE_ONLINE				| [✅](#COLLABORATION_LIVE_POPULARITY)		| 联合直播: 在线人数 |
 | COLLABORATION_LIVE_POPULARITY			| [✅](#COLLABORATION_LIVE_POPULARITY)		| 联合直播: 观看人气 |
 | COLLABORATION_LIVE_WATCHED			| [✅](#WATCHED_CHANGE)						| 联合直播: 观看人数 |
@@ -513,6 +513,7 @@ posY_2 = Math.round(posY / 375 * 100)
 | ENTRY_EFFECT_MUST_RECEIVE				| [✅](#ENTRY_EFFECT)						| 进入直播间特效 |
 | EXTRA_BENEFIT_CARD					| [❌](#EXTRA_BENEFIT_CARD)					| |
 | FANS_CLUB_POKE_GIFT_NOTICE			| [❌](#FANS_CLUB_POKE_GIFT_NOTICE)			| |
+| FLOW_REWARD_CARD						| [✅](#FLOW_REWARD_CARD)					| |
 | FOLLOW_PUBLISH_SINGLE					| [❌](#FOLLOW_PUBLISH_SINGLE)				| |
 | FREE_GIFT_BUBBLE						| [❌](#FREE_GIFT_BUBBLE)					| |
 | FULL_SCREEN_MASK_OPEN					| [✅](#FULL_SCREEN_MASK_OPEN)				| |
@@ -526,6 +527,7 @@ posY_2 = Math.round(posY / 375 * 100)
 | GUARD_ACHIEVEMENT_ROOM				| [✅](#GUARD_ACHIEVEMENT_ROOM)				| 恭喜主播舰队规模突破 |
 | GUARD_BENEFIT_RECEIVE					| [❌](#GUARD_BENEFIT_RECEIVE)				| |
 | GUARD_BUY								| [⏲⚠](#GUARD_BUY)							| 大航海购买(旧) |
+| GUARD_FAME_GLORY_EVENT				| [✅](#GUARD_FAME_GLORY_EVENT)				| |
 | GUARD_HONOR_THOUSAND					| [✅](#GUARD_HONOR_THOUSAND)				| 千舰 |
 | GUARD_LEADER_NOTICE					| [✅](#GUARD_LEADER_NOTICE)					| 舰队指挥官 |
 | GUARD_LOTTERY_START					| [❌](#GUARD_LOTTERY_START)					| |
@@ -681,6 +683,7 @@ posY_2 = Math.round(posY / 375 * 100)
 | REDIRECT_EMPTY_PAGE					| [❌](#REDIRECT_EMPTY_PAGE)					| |
 | REENTER_LIVE_ROOM						| [✅](#REENTER_LIVE_ROOM)					| |
 | REENTER_LIVE_ROOM_V2					| [✅](#REENTER_LIVE_ROOM)					| |
+| REVENUE_DISPLAY_EFFECT				| [✅](#REVENUE_DISPLAY_EFFECT)				| |
 | Revenue_PayLimit						| [❌](#Revenue_PayLimit)					| |
 | REVENUE_RANK_CHANGED					| [✅](#REVENUE_RANK_CHANGED)				| 直播排名 |
 | RING_STATUS_CHANGE					| [✅](#RING_STATUS_CHANGE)					| |
@@ -872,9 +875,9 @@ posY_2 = Math.round(posY / 375 * 100)
 | pc				| ~~ |
 | pc_link			| PC 直播姬 |
 | ios				| iOS APP |
-| ios_link			| iOS 直播姬 |
+| ~~ios_link~~		| iOS 直播姬 |
 | android			| Android APP |
-| android_link		| Android 直播姬 |
+| ~~android_link~~	| Android 直播姬 |
 | events_broadcast	| |
 | harmony?			| harmony |
 | harmony_link?		| ?harmony 直播姬 |
@@ -2323,6 +2326,8 @@ SC 删除
 {"roomid":"xxx","scatter":{"min":10,"max":30},"round":1,"cmd":"PREPARING"}
 {"roomid":"xxx","round":1,"cmd":"PREPARING"}
 {"roomid":"xxx","cmd":"PREPARING"}
+{"cmd":"PREPARING","msg_id":"xxx","p_is_ack":true,"p_msg_type":1,"roomid":"xxx","round":1,"send_time":9999999999}
+{"cmd":"PREPARING","msg_id":"xxx","p_is_ack":true,"p_msg_type":1,"roomid":"xxx","send_time":9999999999}
 {"cmd":"PREPARING","roomid":"xxx","round":1,"scatter":{"max":30,"min":10}}
 {"cmd":"PREPARING","roomid":"xxx","round":1}
 {"cmd":"PREPARING","roomid":"xxx","scatter":{"max":30,"min":10}}
@@ -2385,7 +2390,7 @@ SC 删除
 | \[0\]\[17\]	| num		| `chatBubbleId/idV2` |20230708+
 #### DANMU_MSG__info__2
 用户主站信息/userInfo  
-| array			| type	| desc+value	|
+| array	7		| type	| desc+value	|
 |-|-|-|
 | \[2\]\[0\]	| num	| `uid` 用户uid |
 | \[2\]\[1\]	| str	| `uname/username` 昵称 |
@@ -2397,7 +2402,7 @@ SC 删除
 | \[2\]\[7\]	| str	| `usernameColor` <br> 舰长:`"#00D1F1"` <br> 提督:`"#E17AFF"` <br> 总督:`"#FF7C28"` |
 #### DANMU_MSG__info__3
 粉丝勋章/fansMedal  
-| array			| type	| desc+value	|
+| array	12		| type	| desc+value	|
 |-|-|-|
 | \[3\]\[0\]	| num	| `level` 粉丝勋章 等级 |
 | \[3\]\[1\]	| str	| `label` 粉丝勋章 称号 |
@@ -2414,7 +2419,7 @@ SC 删除
 | \[3\]\[12\]	| num	| `anchorId` 主播uid |
 #### DANMU_MSG__info__4
 用户直播区信息/userLevel/user_level  
-| array			| type		| desc+value	|
+| array	4		| type		| desc+value	|
 |-|-|-|
 | \[4\]\[0\]	| num		| `userLevel` 用户UL等级 |
 | \[4\]\[1\]	| num		| 0 |
@@ -2443,7 +2448,7 @@ Wealth
 | array			| type	| value	|
 |-|-|-|
 | \[16\]\[0\]	| num	| `wealth level` 荣耀等级 |
-#### DANMU_MSG__info__16
+#### DANMU_MSG__info__17
 groupMedal  
 | array			| type	| value	|
 |-|-|-|
@@ -2706,7 +2711,7 @@ voiceConfig
 ----
 ### GOTO_BUY_FLOW
 [TOP](#直播弹幕)  
-文档更新：2024-xx-xx  
+文档更新：2026-11-xx  
 移动端 购买商品  
 | key		| type	| value	|
 |-|-|-|
@@ -6368,7 +6373,11 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 {
 	"cmd":"PLAYURL_RELOAD",
 	"data":{
-		"reload_option":{"reload_stream_name":[],"reload_format":[],"scatter":3000},
+		"reload_option":{
+			"reload_stream_name":[],
+			"reload_format":[],
+			"scatter":3000
+		},
 		"playurl":{
 			"cid":9999999999,
 			"g_qn_desc":[
@@ -6397,7 +6406,10 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 					]
 				}
 			],
-			"p2p_data":{"p2p":false,"p2p_type":0,"m_p2p":false,"m_servers":null},"dolby_qn":null
+			"p2p_data":{"p2p":false,"p2p_type":0,"m_p2p":false,"m_servers":null},
+			"dolby_qn":null,
+			"hot":false,
+			"hdr_metadata_degrade_desc":null
 		}
 	}
 }
@@ -6409,12 +6421,20 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 			"reload_stream_name":["live_{roomid}_{1}"],
 			"reload_stream_name":["live_{roomid}_bs_{1}"],
 			"reload_format":[],
-			"reload_playurl":{"need":false,"scatter":10000,"qn":10000},
+			"reload_playurl":{"need":false,"scatter":9999999999,"qn":9999999999},
 			"fallback":false,
 			"scatter":0,
 			"qn":0
 		},
-		"playurl":{"cid":0,"g_qn_desc":null,"stream":null,"p2p_data":null,"dolby_qn":null}
+		"playurl":{
+			"cid":0,
+			"g_qn_desc":null,
+			"stream":null,
+			"p2p_data":null,
+			"dolby_qn":null,
+			"hot":false,
+			"hdr_metadata_degrade_desc":null
+		}
 	}
 }
 {
@@ -6482,16 +6502,18 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 | data		| obj	| |
 | room_id	| num	| |
 #### VOICE_JOIN_SWITCH__data
-| key			| type	| value	|
+| key					| type	| value	|
 |-|-|-|
-| room_id		| num	| |
-| room_status	| num	| |
-| root_status	| num	| |
-| conn_type		| num	| |
-| anchor_uid	| num	| |
+| room_id				| num	| |
+| room_status			| num	| |
+| root_status			| num	| |
+| conn_type				| num	| |
+| anchor_uid			| num	| |
+| can_screen_casting	| num	| |
+| is_pay_lianmai		| num	| |
 ```json
-{"cmd":"VOICE_JOIN_SWITCH","data":{"room_id":9999999999,"room_status":0,"root_status":0,"conn_type":0,"anchor_uid":0},"room_id":9999999999}
-{"cmd":"VOICE_JOIN_SWITCH_V2","data":{"room_id":9999999999,"room_status":0,"root_status":9999999999,"conn_type":9999999999,"anchor_uid":9999999999},"room_id":9999999999}
+{"cmd":"VOICE_JOIN_SWITCH","data":{"room_id":9999999999,"room_status":0,"root_status":0,"conn_type":0,"anchor_uid":0,"can_screen_casting":false,"is_pay_lianmai":0},"room_id":9999999999}
+{"cmd":"VOICE_JOIN_SWITCH_V2","data":{"room_id":9999999999,"room_status":0,"root_status":9999999999,"conn_type":9999999999,"anchor_uid":9999999999,"can_screen_casting":false,"is_pay_lianmai":0},"room_id":9999999999}
 ```
 ---
 ### COLLABORATION_LIVE_POPULARITY
@@ -6551,7 +6573,7 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 ---
 ### TIP_CARD
 [TOP](#直播弹幕)  
-文档更新：2025-09-01  
+文档更新：2026-11-01  
 | key		| type	| value	|
 |-|-|-|
 | cmd		| str	| "TIP_CARD" |
@@ -6561,8 +6583,7 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 |-|-|-|
 | data		| xxx	| |
 ```json
-{"cmd":"TIP_CARD","data":{"biz_id":1,"extra":"{\"isCloseItemSize\":true,\"itemCode\":12823950}"}}
-{"cmd":"TIP_CARD","data":{"biz_id":1,"extra":"{\"isCloseItemSize\":true,\"itemCode\":12916341}"}}
+{"cmd":"TIP_CARD","data":{"biz_id":1,"extra":"{\"isCloseItemSize\":true,\"itemCode\":9999999999}"}}
 ```
 ---
 ### AD_GAME_CARD_REFRESH
@@ -6736,6 +6757,82 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 {"cmd":"POPULARITY_STATUS_CHANGE","data":{"popularity_start":true}}
 ```
 ---
+### FLOW_REWARD_CARD
+[TOP](#直播弹幕)  
+文档更新：2026-11-01  
+| key		| type	| value	|
+|-|-|-|
+| cmd		| str	| "FLOW_REWARD_CARD" |
+| data		| obj	| |
+#### FLOW_REWARD_CARD__data
+| key		| type	| value	|
+|-|-|-|
+| data		| xxx	| |
+```json
+{
+	"cmd":"FLOW_REWARD_CARD",
+	"data":{
+		"anchor_face":"https://i0.hdslb.com/bfs/face/xxxx.jpg",
+		"anchor_icon_url":"http://i0.hdslb.com/bfs/live/bbd2718cbce091d39f72b01ecc762b7542e292a7.png",
+		"anchor_name":"xxxx",
+		"biz_type":2222,
+		"button_text":"去围观",
+		"cover":"https://i0.hdslb.com/bfs/live/new_room_cover/xxxx.jpg",
+		"description":"xxxx",
+		"expire_time":10,
+		"label_url":"http://i0.hdslb.com/bfs/live/96aa77878c4d3f8bf2ed59fb3ae2b2980ac48887.png",
+		"rank":1111,
+		"room_id":12345,
+		"route":"https://live.bilibili.com/xxxxx?popular_rank=1111&user_from=2222&jump_from=28039&live_from=28039",
+		"ruid":12345
+	}
+}
+```
+---
+### GUARD_FAME_GLORY_EVENT
+[TOP](#直播弹幕)  
+文档更新：2026-12-01  
+| key		| type	| value	|
+|-|-|-|
+| cmd		| str	| "GUARD_FAME_GLORY_EVENT" |
+| data		| obj	| |
+#### GUARD_FAME_GLORY_EVENT__data
+| key		| type	| value	|
+|-|-|-|
+| data		| xxx	| |
+```json
+{
+	"cmd":"GUARD_FAME_GLORY_EVENT",
+	"data":{
+		"ruid":9999999999,
+		"fetch_spread_ms":1000,
+		"effect_id":5783,
+		"danmu_area":{
+			"face":"https://i1.hdslb.com/bfs/baselabs/xxxx.png",
+			"headmap_url":"https://i0.hdslb.com/bfs/live/c19f4dbb13922400ef0c95b55a768302ea6e7ea8.png",
+			"guard_reach_url":"https://i0.hdslb.com/bfs/live/e52ae2e3781d8ea4838d5158fd08e1043dd3ed76.png"
+		}
+	}
+}
+```
+---
+### REVENUE_DISPLAY_EFFECT
+[TOP](#直播弹幕)  
+文档更新：2026-12-01  
+| key		| type	| value	|
+|-|-|-|
+| cmd		| str	| "REVENUE_DISPLAY_EFFECT" |
+| data		| obj	| |
+#### REVENUE_DISPLAY_EFFECT__data
+| key		| type	| value	|
+|-|-|-|
+| data		| xxx	| |
+```json
+{"cmd":"REVENUE_DISPLAY_EFFECT","data":{"send_id":"yymmddhhmmsszzzNNNNNNNNNN","sender_uinfo":{},"revenue_display_effect":[{"tid":"interactive_pay:{send_id}","receiver_uinfo":{},"danmaku":{"text":"投喂 舰长一号 x1","display_text":{"template_key":"live_interactive_gift_send_v1","pieces":[{"type":"text","text":"投喂 "},{"type":"text","text":"舰长一号","format":{"color":"#FFFFC84D","weight":800,"font_size_sp":14}},{"type":"image","url":"https://i0.hdslb.com/bfs/live/0efea19bfa51a885060ffb27117cb599603a317d.webp","width":18,"height":18,"alt_text":"礼物"},{"type":"text","text":" x1"}],"default_pattern":"{0:text}{1:text}{2:image}{3:text}","default_format":{"color":"#FFFFFFFF","weight":600,"font_size_sp":14}},"action":"投喂","gift_num":1,"combo_num":1,"total_num":1,"is_show":1},"combo_bar":{"combo_id":"{send_id}","count":1,"receiver_text":"投喂 <%舰长一号%>","gift_name":"舰长一号","gift_icon":"https://i0.hdslb.com/bfs/live/0efea19bfa51a885060ffb27117cb599603a317d.webp","gift_num":1,"stay_time_ms":15000,"aggregate_key":"{send_id}","seq":1,"gift_id":34636,"resource_id":10,"total_coin":198000,"price":198000,"real_single_price":198000,"magnification":1,"highlight_color":"#FFFFEB2B"}}]}}
+{"cmd":"REVENUE_DISPLAY_EFFECT","data":{"send_id":"yymmddhhmmsszzzNNNNNNNNNN","sender_uinfo":{},"revenue_display_effect":[{"tid":"interactive_pay:{send_id}","receiver_uinfo":{},"danmaku":{"text":"投喂 舰长一号 x1","display_text":{"template_key":"live_interactive_gift_send_v1","pieces":[{"type":"text","text":"投喂 "},{"type":"text","text":"舰长一号","format":{"color":"#FFFFC84D","weight":800,"font_size_sp":14}},{"type":"image","url":"https://i0.hdslb.com/bfs/live/0efea19bfa51a885060ffb27117cb599603a317d.webp","width":18,"height":18,"alt_text":"礼物"},{"type":"text","text":" x1"}],"default_pattern":"{0:text}{1:text}{2:image}{3:text}","default_format":{"color":"#FFFFFFFF","weight":600,"font_size_sp":14}},"action":"投喂","gift_num":1,"combo_num":1,"total_num":1,"is_show":1},"combo_bar":{"combo_id":"{send_id}","count":1,"receiver_text":"投喂 <%舰长一号%>","gift_name":"舰长一号","gift_icon":"https://i0.hdslb.com/bfs/live/0efea19bfa51a885060ffb27117cb599603a317d.webp","gift_num":1,"stay_time_ms":15000,"aggregate_key":"{send_id}","seq":1,"gift_id":34637,"resource_id":10,"total_coin":198000,"price":198000,"real_single_price":198000,"magnification":1,"highlight_color":"#FFFFEB2B"}}]}}
+{"cmd":"REVENUE_DISPLAY_EFFECT","data":{"send_id":"yymmddhhmmsszzzNNNNNNNNNN","sender_uinfo":{},"revenue_display_effect":[{"tid":"interactive_pay:{send_id}","receiver_uinfo":{},"danmaku":{"text":"投喂 提督一号 x1","display_text":{"template_key":"live_interactive_gift_send_v1","pieces":[{"type":"text","text":"投喂 "},{"type":"text","text":"提督一号","format":{"color":"#FFFFC84D","weight":800,"font_size_sp":14}},{"type":"image","url":"https://i0.hdslb.com/bfs/live/ed1772572541f5a92dda4223fe7d607b38f7ea96.webp","width":18,"height":18,"alt_text":"礼物"},{"type":"text","text":" x1"}],"default_pattern":"{0:text}{1:text}{2:image}{3:text}","default_format":{"color":"#FFFFFFFF","weight":600,"font_size_sp":14}},"action":"投喂","gift_num":1,"combo_num":1,"total_num":1,"is_show":1},"combo_bar":{"combo_id":"{send_id}","count":1,"receiver_text":"投喂 <%提督一号%>","gift_name":"提督一号","gift_icon":"https://i0.hdslb.com/bfs/live/ed1772572541f5a92dda4223fe7d607b38f7ea96.webp","gift_num":1,"stay_time_ms":15000,"aggregate_key":"{send_id}","seq":1,"gift_id":34638,"resource_id":10,"total_coin":1998000,"price":1998000,"real_single_price":1998000,"magnification":1,"highlight_color":"#FFFFEB2B"}}]}}
+```
+---
 ### XXXXXXXXXXXX
 [TOP](#直播弹幕)  
 文档更新：2026-01-01  
@@ -6779,7 +6876,7 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 | target_id				| !num		| 主播uid |
 ### PUBLIC_uinfo
 [TOP](#直播弹幕)  
-| key 8						| type		| value	|
+| key 12					| type		| value	|
 |-|-|-|
 | base						| obj		| |
 | uid						| num/str	| uid |
@@ -6863,7 +6960,7 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 #### PUBLIC_uinfo__base
 | key						| type		| value	|
 |-|-|-|
-| face						| obj		| 头像(URL) |
+| face						| str		| 头像(URL) |
 | is_mystery				| bool		| |
 | name						| str		| 昵称 |
 | name_color				| num		| |
@@ -6906,6 +7003,10 @@ enum recall_type={NOTHING:0,DANMAKU:1,USER:2,ALL:3}
 		"official_info":{"role":1,"desc":"","title":"bilibili 知名〇〇UP主、直播高能主播","type":0},
 		"official_info":{"role":1,"desc":"","title":"bilibili 知名〇〇UP主","type":0},
 		"official_info":{"role":1,"desc":"","title":"bilibili 知名UP主","type":0},
+	},
+	"dm_config": {
+		"length": 80,
+		"mode": 1
 	},
 	"medal":{
 		"name":"粉丝团",

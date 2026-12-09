@@ -168,7 +168,7 @@ def _main(f: str) -> None:
                             continue
                         if not dms:
                             continue
-                        with open(f"{room_id}_{frame_uuid}.jsonl", "a", 2**20, encoding="utf-8") as fp:
+                        with open(f"{room_id}_{int(frame.timestamp_created)}_{frame_uuid}.jsonl", "a", 2**20, encoding="utf-8") as fp:
                             fp.writelines((ts + dm + "\n") for dm in dms)
                     # print(frame.request.get_state())
                     print(frame)

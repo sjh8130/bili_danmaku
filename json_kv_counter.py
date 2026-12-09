@@ -10,7 +10,7 @@ from tqdm import tqdm
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 result: dict[str, dict[str, dict[str, Any]]] = {}
 DONT_CARE_INDEX_LIST = {
@@ -46,7 +46,7 @@ def _a(item: int | str | list[Any] | dict[str, Any] | bool | None, target_key: s
 
 def _b(ii: Path) -> dict[str, Any]:
     with ii.open(encoding="utf-8") as fp:
-        item: dict = simdjson.load(fp)
+        item: dict = simdjson.load(fp)  # ty: ignore[invalid-assignment]
         _a(item)
     return result
 
@@ -55,7 +55,7 @@ def _main() -> None:
     p1 = "json_kvs.json"
     if True and (od / p1).exists():
         with (od / p1).open(encoding="utf-8") as fp:
-            result.update(simdjson.load(fp))
+            result.update(simdjson.load(fp))  # ty: ignore[no-matching-overload]
     for path_str in tqdm(paths, leave=False):
         if not od.exists() and od.is_dir():
             od.mkdir()

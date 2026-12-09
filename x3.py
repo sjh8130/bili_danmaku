@@ -9,14 +9,15 @@ import requests
 from loguru import logger
 from tqdm import tqdm
 
-from my_lib.xx_util import OPR, del_keys, replace_str, sort_list_dict
+from my_lib.xx_util import OPR, del_keys, sort_list_dict
 
 log = logger.bind(user="X3")
 ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
-requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
+requests.packages.urllib3.disable_warnings()  # ty:ignore[missing-attribute]
 config = json.loads(Path("config.json").read_text(encoding="utf-8"))
-_A = {"User-Agent": config["ua"], "Connection": "keep-alive", "Accept-Encoding": config["ae"]}
+_A = {**config["ua"], "Connection": "keep-alive", **config["ae"]}
 _B = b'{"code":0,"message":"0","ttl":1,"data":{"packages":null}}'
+_H = b'{"code":-504,"message":"\xe6\x9c\x8d\xe5\x8a\xa1\xe8\xb0\x83\xe7\x94\xa8\xe8\xb6\x85\xe6\x97\xb6","ttl":1,"data":null}'
 _BF = config["bar_format"]
 config = config["x3"]
 _C: str = config["url"]
@@ -43,6 +44,7 @@ class Emote(TypedDict):
     mtime: int
     type: int
     meta: EmoteMeta
+    expire_time: int
 
 
 class EmoteMain(TypedDict):
@@ -65,7 +67,9 @@ def _E(a: requests.Session, b: int | str, c: float) -> bytes:
             _a += 1
             f = a.get(_C.format(q=b), headers=_A, verify=False, timeout=20)
             f.raise_for_status()
-        except requests.RequestException as e:  # ruff:ignore[unused-variable, try-except-in-loop]
+            if f.content == _H:
+                raise requests.HTTPError("-504", response=f)
+        except requests.RequestException as e:  # ruff:ignore[unused-variable]
             d += 1
             # log.exception(e)
             time.sleep(c + d)
@@ -77,18 +81,27 @@ def _E(a: requests.Session, b: int | str, c: float) -> bytes:
 
 
 def _F(a: Path, b: EmoteMain) -> bool:
-    d = json.dumps(b, ensure_ascii=False, separators=(",", ":"), indent="\t")
+    d = (
+        json.dumps(b, ensure_ascii=False, separators=(",", ":"), indent="\t")
+        .replace("http://", "https://")
+        .replace("https://i1.hdslb.com", "https://i0.hdslb.com")
+        .replace("https://i2.hdslb.com", "https://i0.hdslb.com")
+    )
+    b = json.loads(d)
     e = ""
     if a.is_file():
         e = a.read_text(encoding="utf-8")
         if d == e:
             return False
-        if "emote" in (c := json.loads(e)):
+        c: EmoteMain = json.loads(e)
+        if "emote" in c:
             if "emote" not in b:
                 b["emote"] = c["emote"]
             else:
+                f: set[str] = {json.dumps(x, ensure_ascii=False, sort_keys=True) for x in b["emote"]}
                 for g in c["emote"]:
-                    if (h := json.dumps(g, ensure_ascii=False, sort_keys=True)) not in (f := {json.dumps(item, ensure_ascii=False, sort_keys=True) for item in b["emote"]}):
+                    h: str = json.dumps(g, ensure_ascii=False, sort_keys=True)
+                    if h not in f:
                         b["emote"].append(g)
                         f.add(h)
     if "emote" in b:
@@ -120,10 +133,7 @@ def _K(a: int | str, item: EmoteMain) -> bool:
     del_keys(item, "package_sub_title", "")
     del_keys(item, "ref_mid", 0)
     del_keys(item, "resource_type", 0)
-    replace_str(item, "http://", "https://")
-    replace_str(item, "https://i1.hdslb.com", "https://i0.hdslb.com")
-    replace_str(item, "https://i2.hdslb.com", "https://i0.hdslb.com")
-    # replace_str(item, "fasle", "false")
+    del_keys(item, "expire_time", 0)
     s1 = _F(_D / f"{a}.json", item)
     s2 = _G(_D / "ids.csv", f"{a},{item['text']}\n")
     return s1 or s2
@@ -136,8 +146,8 @@ def _L(*, j: bool = False) -> None:
         k = int(sys.argv[2])
     except IndexError:
         k = 0
-    c: int = 10200 if not j else k or 1
-    d = 10400
+    c: int = 10500 if not j else k or 1
+    d = 10700
     y = range(2450, 3200)
     z = range(6000, 6800)
     y = []

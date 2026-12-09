@@ -12,13 +12,13 @@ import requests
 from loguru import logger
 from tqdm import tqdm
 
-from my_lib.xx_util import OPR, del_keys, replace_str, sort_list_dict, sort_p6_emoji, sort_str_list
+from my_lib.xx_util import OPR, del_keys, sort_list_dict, sort_p6_emoji, sort_str_list
 
 log = logger.bind(user="X1")
 ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
-requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
+requests.packages.urllib3.disable_warnings()  # ty:ignore[missing-attribute]
 config = json.loads(open("config.json", encoding="utf-8").read())  # ruff:ignore[builtin-open, open-file-with-context-handler]
-_A = {"User-Agent": config["ua"], "Connection": "keep-alive", "Accept-Encoding": config["ae"]}
+_A = {**config["ua"], "Connection": "keep-alive", **config["ae"]}
 _M = config["bar_format"]
 _B = b'{"code":0,"message":"0","ttl":1,"data":{"suit_items":null,"fan_user":{"mid":0,"nickname":"","avatar":""},"unlock_items":null,"activity_entrance":null}}'
 _C = b'{"code":-500,"message":"\xe6\x9c\x8d\xe5\x8a\xa1\xe5\x99\xa8\xe9\x94\x99\xe8\xaf\xaf","ttl":1,"data":{"suit_items":null,"fan_user":{"mid":0,"nickname":"","avatar":""},"unlock_items":null,"activity_entrance":null}}'
@@ -99,10 +99,8 @@ class X1(TypedDict):
 
 
 def _T(d: Properties) -> None:
-    if "bilivideo" not in d.get("head_myself_mp4_bg", "") and "bilivideo" not in d.get("head_myself_mp4_bg", ""):
-        return
     for s in ["head_myself_mp4_bg", "head_myself_mp4_bg_list"]:
-        if s in d:
+        if s in d and ("bilivideo.com" in d[s] or "akamaized.net" in d[s]):
             fs = _O.sub("__bilivideo__", d[s])
             d[s] = _Q.sub("", fs)
 
@@ -119,7 +117,7 @@ def _E(b: requests.Session, d: int | str) -> bytes:
             c.raise_for_status()
             if c.content == _C:
                 raise requests.HTTPError("-500", response=c)
-        except requests.RequestException as e:  # ruff:ignore[try-except-in-loop]
+        except requests.RequestException as e:
             retry += 1
             log.error(f" {d} {retry=} {e}")
             # log.exception(e)
@@ -132,7 +130,13 @@ def _E(b: requests.Session, d: int | str) -> bytes:
 
 
 def _F(a: str, b: X1) -> bool:
-    d = json.dumps(b, ensure_ascii=False, separators=(",", ":"), indent="\t")
+    d = (
+        json.dumps(b, ensure_ascii=False, separators=(",", ":"), indent="\t")
+        .replace("http://", "https://")
+        .replace("https://i1.hdslb.com", "https://i0.hdslb.com")
+        .replace("https://i2.hdslb.com", "https://i0.hdslb.com")
+    )
+    b: X1 = json.loads(d)
     e = ""
     if os.path.isfile(a):  # ruff:ignore[os-path-isfile]
         e = open(a, encoding="utf-8").read()  # ruff:ignore[builtin-open, open-file-with-context-handler]
@@ -150,8 +154,10 @@ def _F(a: str, b: X1) -> bool:
                 if i not in b.get(S):
                     b[S][i] = c[S][i]
                 else:
+                    f: set[str] = {json.dumps(j, ensure_ascii=False) for j in b[S][i]}
                     for g in c[S][i]:
-                        if (h := json.dumps(g, ensure_ascii=False)) not in (f := {json.dumps(j, ensure_ascii=False) for j in b[S][i]}):
+                        h: str = json.dumps(g, ensure_ascii=False)
+                        if h not in f:
                             b[S][i].append(g)
                             f.add(h)
             if i in b[S]:
@@ -174,7 +180,12 @@ def _F(a: str, b: X1) -> bool:
 def _G(a: str, b: str) -> bool:
     """Csv / jsonl."""
     if isinstance(b, dict):
-        b = json.dumps(b, ensure_ascii=False, separators=(",", ":"))
+        b = (
+            json.dumps(b, ensure_ascii=False, separators=(",", ":"))
+            .replace("http://", "https://")
+            .replace("https://i1.hdslb.com", "https://i0.hdslb.com")
+            .replace("https://i2.hdslb.com", "https://i0.hdslb.com")
+        )
     while True:
         try:
             if b in z or (os.path.isfile(a) and b in open(a, encoding="utf-8").read()):  # ruff:ignore[os-path-isfile, builtin-open, open-file-with-context-handler]
@@ -219,7 +230,8 @@ def _H(a: int, item: X1) -> bool:
         if isinstance(item[S].get("thumbup"), list):
             sort_list_dict(item[S]["thumbup"])
         if isinstance(item[S].get("emoji_package"), list):
-            sort_p6_emoji(item[S]["emoji_package"])  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]
+            sort_p6_emoji(item[S]["emoji_package"])  # ty:ignore[invalid-argument-type]
+            sort_list_dict(item[S]["emoji_package"])
     match c:
         case 1:
             f = "PART_1_头像框.jsonl"
@@ -233,7 +245,7 @@ def _H(a: int, item: X1) -> bool:
                 item[P].pop("image")
                 item[P].pop("image_preview_small")
                 item[P].pop("sale_type")
-                item[P]["X_Part2_collect_card"] = 1  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-assignment]
+                item[P]["X_Part2_collect_card"] = 1  # ty:ignore[invalid-assignment]
         case 3:
             f = "PART_3_点赞效果.jsonl"
         case 4:
@@ -246,8 +258,7 @@ def _H(a: int, item: X1) -> bool:
             f = f"\\PART_6_main\\{a}.json"
             if S in item and "skin" in item[S]:
                 for xx in item[S]["skin"]:
-                    if "head_myself_mp4_bg" in xx[P] or "head_myself_mp4_bg_list" in xx[P]:
-                        _T(xx[P])
+                    _T(xx[P])
         case 7:
             f = "PART_7_空间背景.jsonl"
         case 8:
@@ -260,7 +271,7 @@ def _H(a: int, item: X1) -> bool:
                 item[P].pop("image")
                 item[P].pop("image_preview_small")
                 item[P].pop("sale_type")
-                item[P]["X_Part8_collect_card"] = 1  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-assignment]
+                item[P]["X_Part8_collect_card"] = 1  # ty:ignore[invalid-assignment]
         case 9:
             f = "PART_9_皮肤.jsonl"
         case 10:
@@ -286,6 +297,7 @@ def _H(a: int, item: X1) -> bool:
     del_keys(item, "fan_user", _EMPTY_FAN_USER, recursive=False)
     del_keys(item, "finish_sources", None)
     del_keys(item, "first_up", operator=OPR.ANY)
+    del_keys(item, "goods_type", operator=OPR.ANY)
     del_keys(item, "grant_time", "")
     del_keys(item, "gray_rule_type", operator=OPR.ANY)
     del_keys(item, "gray_rule", operator=OPR.ANY)
@@ -325,6 +337,7 @@ def _H(a: int, item: X1) -> bool:
     del_keys(item, "realname_auth", operator=OPR.ANY)
     del_keys(item, "recently_used", operator=OPR.ANY)
     del_keys(item, "recommend", operator=OPR.ANY)
+    del_keys(item, "resource_type", "0")
     del_keys(item, "ref_mid", "0")
     del_keys(item, "removable", operator=OPR.ANY)
     del_keys(item, "sale_count_desc", operator=OPR.ANY)
@@ -369,12 +382,8 @@ def _H(a: int, item: X1) -> bool:
     del_keys(item, "properties", {})
     del_keys(item, "suit_items", {})
     with contextlib.suppress(KeyError):
-        del item["fan_user"]["avatar"]  # pyright: ignore[reportGeneralTypeIssues]  # ty:ignore[invalid-argument-type]
-    replace_str(item, "http://", "https://")
-    replace_str(item, "https://i1.hdslb.com", "https://i0.hdslb.com")
-    replace_str(item, "https://i2.hdslb.com", "https://i0.hdslb.com")
-    # replace_str(item, "fasle", "false")
-    h = d(BP + f, item)  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]
+        del item["fan_user"]["avatar"]  # ty:ignore[invalid-argument-type]
+    h = d(BP + f, item)  # ty:ignore[invalid-argument-type]
     return g or h
 
 
@@ -390,7 +399,7 @@ def _I(a: str) -> None:
             f = 9999
         case "0":
             d = 1
-            e = 76000
+            e = 76300
             f = 77000
         case "1":
             e = 100000001
@@ -405,8 +414,8 @@ def _I(a: str) -> None:
             f = 337000001
         case "4":
             e = 400000001
-            e = 410000001
-            f = 424000001
+            e = 433000001
+            f = 434000001
         case _:
             raise ValueError
     with requests.Session() as g, tqdm(total=int((f - e) / d) + 1, initial=0, bar_format=_M) as h:
@@ -454,7 +463,7 @@ def _N(j: str) -> None:
             m = 540
         case "4":
             k = range(400000000, 499999999)
-            m = 300
+            m = 400
         case _:
             raise ValueError
     h: list[int] = json.loads(open(BP + f"{TRASH}.json", encoding="utf-8").read())  # ruff:ignore[builtin-open, open-file-with-context-handler]
@@ -507,7 +516,7 @@ def _P(a: Path) -> None:
             try:
                 _H(d["item_id"], d)
             except KeyError:
-                _H(d["data"]["item_id"], d["data"])  # pyright: ignore[reportGeneralTypeIssues]  # ty:ignore[invalid-key]
+                _H(d["data"]["item_id"], d["data"])  # ty:ignore[invalid-typed-dict-key]
 
 
 def _J() -> None:

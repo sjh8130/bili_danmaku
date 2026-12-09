@@ -5,7 +5,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 
 def _trim_file(in_path: str) -> None:

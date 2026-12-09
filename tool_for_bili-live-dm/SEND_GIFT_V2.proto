@@ -147,7 +147,7 @@ message Anon {
 
 message EffectConfigItem {
   // bilibili.live.common.proto.effect.EffectConfigItem
-  string         type                     = 1;
+  int64          type                     = 1;
   string         web_svga                 = 2;
   string         horizontal_svga          = 3;
   string         vertical_svga            = 4;
@@ -168,6 +168,7 @@ message EffectConfigItem {
   int64          horizontal_mp4_file_size = 19;
   int64          vertical_mp4_file_size   = 20;
   H265Conf       h265_conf                = 21;
+  int64          unk22                    = 22;
 }
 
 message H265Conf {
@@ -185,7 +186,7 @@ message FileConfItem {
   int64  mp4_file_size = 5;
 }
 
-message FaceEffect {
+message FaceEffect { // 10.37
   int64                   face_effect_type       = 1;
   repeated FaceEffectItem candidate_face_effects = 2;
 }
@@ -272,16 +273,16 @@ message GiftMaterialSnapShot { // 10.35
   string img_gif         = 5; //!
 }
 
-message GiftBenefits { //
+message GiftBenefits { // 10.38
   EasterEggBenefit   easter_egg           = 1;
   FansLightAnimation fans_light_animation = 2;
 }
 
-message FansLightAnimation { //
+message FansLightAnimation { // 10.38.2
   string medal_name = 1;
 }
 
-message EasterEggBenefit { //
+message EasterEggBenefit { // 10.38.1
   string material_url        = 1;
   string material_md5        = 2;
   int64  effect_num          = 3;
@@ -378,8 +379,8 @@ message AccountInfo {
 }
 
 message OfficialInfo {
-  int32  role  = 1;
+  int64  role  = 1;
   string title = 2;
   string desc  = 3;
-  int32  type  = 4;
+  int64  type  = 4;
 }

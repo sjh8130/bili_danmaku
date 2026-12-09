@@ -9,7 +9,7 @@ from tqdm import tqdm
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 _cmd_count: dict[str, int] = {}
 
@@ -17,7 +17,7 @@ _cmd_count: dict[str, int] = {}
 def _p1() -> None:
     try:
         with _out_path.open(encoding="utf-8") as file_io:
-            _cmd_count.update(simdjson.load(file_io))
+            _cmd_count.update(simdjson.load(file_io))  # ty: ignore[no-matching-overload]
     except FileNotFoundError:
         pass
     except json.JSONDecodeError as e:
@@ -45,7 +45,7 @@ def _main(in_paths: list[str]) -> None:
             for lineno, line in enumerate(tqdm(file_in.readlines(), leave=False, desc=in_path.name, bar_format="{desc}{percentage:3.0f}%|{bar}| {n_fmt}->{total_fmt} ")):
                 left_pos = line.find("{")
                 try:
-                    l_line: dict[str, Any] = simdjson.loads(line[left_pos:])
+                    l_line: dict[str, Any] = simdjson.loads(line[left_pos:])  # ty: ignore[invalid-assignment]
                 except json.JSONDecodeError as e:
                     print(lineno)
                     print(e)

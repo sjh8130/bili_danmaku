@@ -5,7 +5,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 
 def get_file_name_base(file_name: Path) -> Path:
@@ -61,7 +61,7 @@ def _main(d: dict) -> None:
 if __name__ == "__main__":
     file_name = Path(sys.argv[1]).resolve()
     with file_name.open(encoding="utf-8") as f:
-        data: dict = simdjson.load(f)
+        data: dict = simdjson.load(f)  # ty: ignore[invalid-assignment]
     if not data:
         sys.exit()
     _main(data)

@@ -8,7 +8,7 @@ from hashlib import md5
 import requests
 
 ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
-requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]  # ty:ignore[unresolved-attribute]
+requests.packages.urllib3.disable_warnings()  # ty:ignore[missing-attribute]
 with open("config.json", encoding="utf-8") as fp:  # ruff:ignore[builtin-open]
     config = json.load(fp)
 del fp
@@ -120,4 +120,4 @@ def gen_w_rid(query: dict[str, str]) -> str:
 
 
 if __name__ == "__main__":
-    gen_w_rid({"foo": "114", "bar": "514", "baz": 1919810})  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]
+    gen_w_rid({"foo": "114", "bar": "514", "baz": 1919810})  # ty:ignore[invalid-argument-type]

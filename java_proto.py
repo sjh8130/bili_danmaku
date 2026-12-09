@@ -5,7 +5,7 @@ import sys
 from enum import StrEnum
 
 try:
-    import pyperclip  # pyright: ignore[reportAssignmentType]
+    import pyperclip
 except ImportError:
 
     class pyperclip:
@@ -235,7 +235,7 @@ def _main() -> None:
         elif a == "" and len(in_strings) == 0:
             if not paste:
                 paste = True
-                process(pyperclip.paste().splitlines())  # pyright: ignore[reportCallIssue]
+                process(pyperclip.paste().splitlines())
                 in_strings.clear()
         else:
             in_strings.append(a)

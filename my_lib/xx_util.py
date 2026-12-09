@@ -1,7 +1,7 @@
 import operator
 from collections.abc import Mapping, Sequence
 from enum import IntEnum, auto
-from typing import Any, TypeVar
+from typing import Any
 
 try:
     import simdjson as json
@@ -9,8 +9,6 @@ except ImportError:
     import json
 
 FALSE_CMP = [0, "", [], False, {}, None, set(), frozenset()]
-_T = TypeVar("_T")
-_T2 = TypeVar("_T2")
 
 
 class OPR(IntEnum):
@@ -48,15 +46,15 @@ def sort_str_list(s: str, /) -> str:
     return ",".join(str(c) for c in b)
 
 
-def sort_list_dict(ld: Sequence[Mapping[str, _T2]], k1: str = "item_id", k2: str = "name") -> Sequence[Mapping[str, _T2]]:
+def sort_list_dict[T2](ld: Sequence[Mapping[str, T2]], k1: str = "item_id", k2: str = "name") -> Sequence[Mapping[str, T2]]:
     invalid_values = {0, "0"}
     list_temp = [json.loads(i2) for i2 in sorted(json.dumps(item) for item in ld)]
-    items_with_k1 = [item for item in list_temp if item[k1] not in invalid_values]
-    items_with_k2 = [item for item in list_temp if item[k1] in invalid_values]
-    items_with_k1.sort(key=operator.itemgetter(k1))
-    items_with_k2.sort(key=operator.itemgetter(k2))
-    ld[:] = items_with_k1 + items_with_k2  # pyright: ignore[reportIndexIssue]  # ty: ignore[invalid-assignment]
-    return items_with_k1 + items_with_k2
+    items_with_k1 = [item for item in list_temp if item[k1] not in invalid_values]  # ty: ignore[invalid-argument-type, not-subscriptable]
+    items_with_k2 = [item for item in list_temp if item[k1] in invalid_values]  # ty: ignore[not-subscriptable, invalid-argument-type]
+    items_with_k1.sort(key=operator.itemgetter(k1))  # ty: ignore[no-matching-overload]
+    items_with_k2.sort(key=operator.itemgetter(k2))  # ty: ignore[no-matching-overload]
+    ld[:] = items_with_k1 + items_with_k2  # ty: ignore[invalid-assignment]
+    return items_with_k1 + items_with_k2  # ty: ignore[invalid-explicit-return]
 
 
 def sort_p6_emoji(ld: list[Mapping[Any, Any]], /) -> list[Mapping[Any, Any]]:
@@ -67,7 +65,7 @@ def sort_p6_emoji(ld: list[Mapping[Any, Any]], /) -> list[Mapping[Any, Any]]:
     return ld
 
 
-def sort_lc(ld: list[_T], key: str = "id", reverse: bool = False) -> list[_T]:
+def sort_lc[T](ld: list[T], key: str = "id", reverse: bool = False) -> list[T]:
     """Sort list[class] with `class.{key}`"""
     if key.startswith("_"):
         raise ValueError(f"Security Alert: Accessing private attribute '{key}' is not allowed.")
@@ -76,7 +74,7 @@ def sort_lc(ld: list[_T], key: str = "id", reverse: bool = False) -> list[_T]:
     return ld
 
 
-def sort_ld(ld: list[dict[_T, _T2]], key: str = "id", reverse: bool = False) -> list[dict[_T, _T2]]:
+def sort_ld[T, T2](ld: list[dict[T, T2]], key: str = "id", reverse: bool = False) -> list[dict[T, T2]]:
     """Sort list[dict] with `dict[key]`"""
     ld.sort(key=operator.itemgetter(key), reverse=reverse)
     return ld
@@ -144,57 +142,3 @@ def del_keys(d: Mapping[str, Any] | Sequence[Any], k: str, v: Any = None, operat
     for value in d.values() if isinstance(d, dict) else d:
         if isinstance(value, (dict, list)):
             del_keys(value, k, v, operator, recursive=recursive, loop_detect=loop_detect)
-
-
-def replace_str(d: Mapping[Any, Any] | list[str], old: str, new: str, count: int = -1, *, recursive: bool = True) -> None:
-    if not isinstance(d, (dict, list)):
-        return
-    if not recursive:
-        if isinstance(d, dict):
-            for key, val in d.items():
-                if isinstance(val, str):
-                    d[key] = val.replace(old, new, count)
-        elif isinstance(d, list):
-            for index, val in enumerate(d):
-                if isinstance(val, str):
-                    d[index] = val.replace(old, new, count)
-        return
-    if isinstance(d, dict):
-        for key, val in d.items():
-            if isinstance(val, str):
-                d[key] = val.replace(old, new, count)
-            elif isinstance(val, (dict, list)):
-                replace_str(val, old, new, count, recursive=recursive)
-    elif isinstance(d, list):
-        for index, val in enumerate(d):
-            if isinstance(val, str):
-                d[index] = d[index].replace(old, new, count)
-            elif isinstance(val, (dict, list)):
-                replace_str(val, old, new, count, recursive=recursive)
-
-
-def replace_str_regexp(d: Mapping[Any, Any] | list[str], old: str, new: str, count: int = -1, *, recursive: bool = True) -> None:
-    if not isinstance(d, (dict, list)):
-        return
-    if not recursive:
-        if isinstance(d, dict):
-            for key, val in d.items():
-                if isinstance(val, str):
-                    d[key] = val.replace(old, new, count)
-        elif isinstance(d, list):
-            for index, val in enumerate(d):
-                if isinstance(val, str):
-                    d[index] = val.replace(old, new, count)
-        return
-    if isinstance(d, dict):
-        for key, val in d.items():
-            if isinstance(val, str):
-                d[key] = val.replace(old, new, count)
-            elif isinstance(val, (dict, list)):
-                replace_str_regexp(val, old, new, count, recursive=recursive)
-    elif isinstance(d, list):
-        for index, val in enumerate(d):
-            if isinstance(val, str):
-                d[index] = d[index].replace(old, new, count)
-            elif isinstance(val, (dict, list)):
-                replace_str_regexp(val, old, new, count, recursive=recursive)

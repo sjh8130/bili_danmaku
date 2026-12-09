@@ -271,12 +271,12 @@ def crc32(string: int) -> int:
     return crcstart
 
 
-def crc32_last_index(string: str) -> int:
+def crc32_last_index(string: int) -> int:
     crcstart = 0xFFFFFFFF
     for i in range(len(str(string))):
         index = (crcstart ^ ord(str(string)[i])) & 255
         crcstart = (crcstart >> 8) ^ crc_table[index]
-    return index  # pyright: ignore[reportPossiblyUnboundVariable]
+    return index
 
 
 def get_crc_index(t: int) -> int:
@@ -318,7 +318,7 @@ def _main(string: str) -> None:
         snum = crc_table[index[3 - i]]
         ht ^= snum >> ((3 - i) * 8)
     for i in range(2147483648):
-        lastindex = crc32_last_index(i)  # pyright: ignore[reportArgumentType]
+        lastindex = crc32_last_index(i)
         if lastindex == index[3]:
             deepCheckData = deep_check(i, index)
             if deepCheckData[0]:

@@ -64,7 +64,7 @@ def _deduplicate_it(itm: dict[str, Any], timestamp: Decimal, str_itm: str) -> bo
     match cmd:
         # sort by hot-spot
         case "DANMU_MSG" | "DANMU_MSG:4:0:2:2:2:0" | "DANMU_MSG_MIRROR":
-            dm_id_str = simdjson.loads(itm["info"][0][15]["extra"]).get("id_str", "")
+            dm_id_str = simdjson.loads(itm["info"][0][15]["extra"]).get("id_str", "")  # ty: ignore[missing-union-attribute]
             id_1 = f"""{cmd}${itm["info"][0][7]}${itm["info"][0][4]}${itm["info"][0][5]}${itm["info"][9]["ct"]}${itm["info"][9]["ts"]}${itm["info"][2][0]}${itm["info"][2][1]}${dm_id_str}${msg_id}"""
             # mid_hash,time.Now().Unix(),rnd,ct,ts,uid,uname,extra:dm_id_str,msg_id
             if not (itm["info"][2][1] == 0 and check_username(itm["info"][2][0])):
@@ -75,11 +75,15 @@ def _deduplicate_it(itm: dict[str, Any], timestamp: Decimal, str_itm: str) -> bo
                 with contextlib.suppress(IndexError):
                     id_2 = f"""{cmd}${data["roomid"]}${data["score"]}${data["timestamp"]}${data["trigger_time"]}$0${data.get("uname", "")}***${msg_id}"""
         case "ENTRY_EFFECT" | "ENTRY_EFFECT_MUST_RECEIVE":
+            return False
             id_1 = f"""{cmd}${data["trigger_time"]}${data.get("uid", 0)}${data["target_id"]}${msg_id}"""
         case "SEND_GIFT":
-            id_1 = f"""{cmd}${data.get("rnd", 0)}${data.get("uid", 0)}${data["uname"]}${msg_id}"""
-            if not (data.get("uid", 0) == 0 and check_username(data["uname"])):
-                id_2 = f"""{cmd}${data.get("rnd", 0)}$0${data["uname"][0]}***${msg_id}"""
+            if isinstance(data.get("gift_list"), list):
+                id_1 = f"""{cmd}${data.get("gift_list", [{}])[0].get("tid", 0)}${data.get("uid", 0)}${data["uname"]}${msg_id}"""
+            else:
+                id_1 = f"""{cmd}${data.get("tid", 0)}${data.get("uid", 0)}${data["uname"]}${msg_id}"""
+                if not (data.get("uid", 0) == 0 and check_username(data["uname"])):
+                    id_2 = f"""{cmd}${data.get("tid", 0)}$0${data["uname"][0]}***${msg_id}"""
         case "SEND_GIFT_V2":
             id_1 = f"""{cmd}${data["pb"]}${msg_id}"""
         case "COMBO_SEND":
@@ -117,6 +121,8 @@ def _deduplicate_it(itm: dict[str, Any], timestamp: Decimal, str_itm: str) -> bo
             id_1 = f"""{cmd}${data["pay_info"]["payflow_id"]}${data["sender_uinfo"].get("uid", 0)}${data["sender_uinfo"]["base"]["name"]}${data["receiver_uinfo"].get("uid", 0)}${data["receiver_uinfo"]["base"]["name"]}${msg_id}"""
         case "COMMON_ANIMATION":
             id_1 = f"""{cmd}${data["order_id"]}${data.get("uid", 0)}${msg_id}"""
+        # case "REVENUE_DISPLAY_EFFECT":
+        #     id_1 = f"""{cmd}${data["xxxx"]}${data.get("xxxx", 0)}${msg_id}"""
         case "LIVE_INTERACTIVE_GAME" | "LIVE_OPEN_PLATFORM_GAME" | "RECOMMEND_CARD" | "SPREAD_SHOW_FEET_V2":
             id_1 = f"""{cmd}${data.get("timestamp", 0)}${msg_id}"""
         case "DANMU_AGGREGATION":
@@ -284,7 +290,6 @@ def _deduplicate(in_path: Path) -> int:
     with in_path.open(encoding="utf-8") as input_file:
         a = input_file.readlines()
         total_ = len(a)
-    _deduplicate_dict.add("w")
     with in_path.with_suffix(".DEDUP.jsonl").open("a", 50 * 2**20, "utf-8") as output_file:
         for line in tqdm(a, leave=False, desc=in_path.name, position=1):
             if line in _deduplicate_dict:
@@ -302,7 +307,7 @@ def _deduplicate(in_path: Path) -> int:
                     timestamp_f = Decimal(timestamp) / 1_000_000_000
                 case _:
                     timestamp_f = Decimal(timestamp)
-            itm: dict = simdjson.loads(str_itm)
+            itm: dict = simdjson.loads(str_itm)  # ty: ignore[invalid-assignment]
             if _deduplicate_it(itm, timestamp_f, str_itm):
                 output_file.write(line)
             _deduplicate_dict.add(line)

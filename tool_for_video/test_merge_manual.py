@@ -8,7 +8,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 
 @dataclasses.dataclass
@@ -89,8 +89,8 @@ def _main() -> None:
     out_path = IN_FILE_1.with_name(IN_FILE_1.stem + "_OUT" + SUFFIX)
 
     with IN_INFO_1.open(encoding="utf-8") as HASH_1, IN_INFO_2.open(encoding="utf-8") as HASH_2:
-        PACKETS_1 = FFProbeFile(simdjson.load(HASH_1)["packets"])
-        PACKETS_2 = FFProbeFile(simdjson.load(HASH_2)["packets"])
+        PACKETS_1 = FFProbeFile(simdjson.load(HASH_1)["packets"])  # ty: ignore[invalid-argument-type, not-subscriptable]
+        PACKETS_2 = FFProbeFile(simdjson.load(HASH_2)["packets"])  # ty: ignore[invalid-argument-type, not-subscriptable]
         LEN_1 = len(PACKETS_1)
         LEN_2 = len(PACKETS_2)
     with IN_FILE_1.open("rb") as FILE_1, IN_FILE_2.open("rb") as FILE_2, out_path.open("wb") as OUT_FI:

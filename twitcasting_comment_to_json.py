@@ -11,7 +11,7 @@ import requests
 from my_lib.file_writer import write_file
 
 ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
-requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
+requests.packages.urllib3.disable_warnings()  # ty:ignore[missing-attribute]
 config = json.loads(Path("config.json").read_text(encoding="utf-8"))
 
 _TWITCASTING_URL_JP = "ja.twitcasting.tv"
@@ -27,7 +27,7 @@ def _downloader(page: int | str, host: str, user: str, movie_id: str, session: r
         try:
             response = session.get(
                 url=url,
-                headers={"Accept-Encoding": config["ae"], "Connection": "keep-alive", "Host": host, "User-Agent": config["ua"]},
+                headers={**config["ae"], "Connection": "keep-alive", "Host": host, **config["ua"]},
                 verify=False,
                 timeout=30,
             )
@@ -73,19 +73,19 @@ def _main(user: str, movie_id: str, host: str) -> None:
             break
         downloaded_comments = list(bs4.BeautifulSoup(page, "lxml").select(".tw-comment-history-item", limit=999))
         if current_page == 0:
-            out["info"]["title"] = str(bs4.BeautifulSoup(page, "lxml").select(".tw-basic-page-header-path", limit=1)[0].contents[3].contents[1].contents[0]).strip()  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
-            page_count = int(bs4.BeautifulSoup(page, "lxml").select(".tw-pager", limit=1)[0].contents[-1].contents[0])  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
+            out["info"]["title"] = str(bs4.BeautifulSoup(page, "lxml").select(".tw-basic-page-header-path", limit=1)[0].contents[3].contents[1].contents[0]).strip()  # ty:ignore[missing-attribute]
+            page_count = int(bs4.BeautifulSoup(page, "lxml").select(".tw-pager", limit=1)[0].contents[-1].contents[0])  # ty:ignore[missing-attribute]
             print(page_count)
         comment_list.extend(
             {
                 "type": "comment",
-                "id": int(comment.attrs["data-comment-id"]),  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]
+                "id": int(comment.attrs["data-comment-id"]),  # ty:ignore[invalid-argument-type]
                 "message": str(comment.select(".tw-comment-history-item__content__text")[0].contents[0]).strip("\n").strip("\t").strip(),
-                "createdAt": int(time.mktime(time.strptime(comment.select(".tw-comment-history-item__info__date")[0].attrs["datetime"], "%a, %d %b %Y %H:%M:%S %z"))),  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]
+                "createdAt": int(time.mktime(time.strptime(comment.select(".tw-comment-history-item__info__date")[0].attrs["datetime"], "%a, %d %b %Y %H:%M:%S %z"))),  # ty:ignore[invalid-argument-type]
                 "author": {
                     "id": comment.select(".tw-comment-history-item__details__user-link")[0].attrs["href"][1:],
                     "name": str(comment.select(".tw-comment-history-item__details__user-link")[0].contents[0]).strip("\n").strip("\t").strip(),
-                    "profileImage": ("https:" + comment.select(".tw-comment-history-item__user__icon")[0].attrs["src"]).replace("https:https://", "https://"),  # pyright: ignore[reportOperatorIssue]  # ty:ignore[unsupported-operator]
+                    "profileImage": ("https:" + comment.select(".tw-comment-history-item__user__icon")[0].attrs["src"]).replace("https:https://", "https://"),  # ty:ignore[unsupported-operator]
                 },
             }
             for comment in downloaded_comments

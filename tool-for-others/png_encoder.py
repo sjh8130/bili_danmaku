@@ -17,13 +17,13 @@ except ImportError:
     import logging
 
     logging.basicConfig(format="%(asctime)s %(message)s", level=logging.INFO, datefmt="%Y-%m-%d %H:%M:%S")
-    logger = logging.getLogger("PNG")  # ty:ignore[invalid-assignment]
+    logger = logging.getLogger("PNG")
 try:
     import oxipng
 
     raise ImportError
 except ImportError:
-    oxipng = None  # ty:ignore[invalid-assignment]
+    oxipng = None
 
 # PNG signature
 _PNG_SIGNATURE = b"\x89PNG\x0d\x0a\x1a\x0a"
@@ -247,7 +247,9 @@ class P1:
         data: bytes = b"".join([struct.pack(">BBB", *color) for color in palette])
         return self._sign(_CHUNK_TYPE.PLTE, data)
 
-    def XDAT(self, image_data: bytes, width: int, height: int, bit_depth: int, color_type: ColorType, chunk_size: int, *, apng: bool = False) -> list[bytes]:
+    def XDAT(self, image_data: bytes, width: int, height: int, bit_depth: int, color_type: ColorType | int, chunk_size: int, *, apng: bool = False) -> list[bytes]:
+        if isinstance(color_type, ColorType):
+            color_type = color_type.value
         match color_type:
             case 0:
                 if bit_depth == 1:
@@ -521,22 +523,22 @@ def recompress_png(png_path: Path, chunk_size: int = 1048576, compression_level:
             bit_depth = 8
         case "LA":
             color_type = ColorType.GRAYSCALE_WITH_ALPHA
-            bit_depth = 16
+            bit_depth = 8
         case "LA;16B":
             color_type = ColorType.GRAYSCALE_WITH_ALPHA
-            bit_depth = 32
+            bit_depth = 16
         case "RGB":
             color_type = ColorType.TRUECOLOR
-            bit_depth = 24
+            bit_depth = 8
         case "RGB;16B":
             color_type = ColorType.TRUECOLOR
-            bit_depth = 48
+            bit_depth = 16
         case "RGBA":
             color_type = ColorType.TRUECOLOR_WITH_ALPHA
-            bit_depth = 32
+            bit_depth = 8
         case "RGBA;16B":
             color_type = ColorType.TRUECOLOR_WITH_ALPHA
-            bit_depth = 64
+            bit_depth = 16
         case _:
             color_type = -1
             bit_depth = -1

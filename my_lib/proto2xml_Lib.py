@@ -1,7 +1,7 @@
 import dm_pb2
 
 
-def proto_to_xml(this: dm_pb2.DanmakuElem) -> str:  # ty:ignore[unresolved-attribute]
+def proto_to_xml(this: dm_pb2.DanmakuElem) -> str:  # ty:ignore[missing-attribute]
     content = (
         this.content.replace("&", "&amp;")
         .replace("<", "&lt;")

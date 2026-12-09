@@ -12,9 +12,9 @@ from my_lib.xx_util import OPR, del_keys
 
 log = logger.bind(user="X4")
 ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
-requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
+requests.packages.urllib3.disable_warnings()  # ty:ignore[missing-attribute]
 _A = json.loads(Path("config.json").read_text(encoding="utf-8"))
-_B = {"User-Agent": _A["ua"], "Connection": "keep-alive", "Accept-Encoding": _A["ae"]}
+_B = {**_A["ua"], "Connection": "keep-alive", **_A["ae"]}
 _C: str = _A["x4"]["url"]
 _D = Path(_A["x4"]["bp"]).resolve()
 _E = _A["bar_format"]
@@ -66,7 +66,7 @@ def _X(b: requests.Session, d: int | str) -> bytes:
             _a += 1
             c = b.get(_C.format(q=d), headers=_B, verify=False, timeout=20)
             c.raise_for_status()
-        except requests.RequestException as e:  # ruff:ignore[unused-variable, try-except-in-loop]
+        except requests.RequestException as e:  # ruff:ignore[unused-variable]
             retry += 1
             log.error(f" {d} {retry=}")
             # log.exception(e)

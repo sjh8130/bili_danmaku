@@ -7,7 +7,7 @@ from pathlib import Path
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 import livedm_keys_counter_lib
 from tqdm import tqdm
@@ -17,7 +17,7 @@ def _main() -> None:
     n = "livedm_keys.json"
     if True and (a := (output_dir / n)).exists():
         with a.open(encoding="utf-8") as fp:
-            livedm_keys_counter_lib.result.update(simdjson.load(fp))
+            livedm_keys_counter_lib.result.update(simdjson.load(fp))  # ty: ignore[no-matching-overload]
     for path_s in tqdm(paths, leave=False):
         if not output_dir.exists():
             output_dir.mkdir()

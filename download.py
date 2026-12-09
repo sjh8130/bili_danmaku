@@ -15,14 +15,14 @@ from my_lib.file_writer import write_file
 from my_lib.gen_wib import gen_w_rid
 
 ssl._create_default_https_context = ssl._create_unverified_context  # ruff:ignore[private-member-access]  # ty:ignore[invalid-assignment]
-requests.packages.urllib3.disable_warnings()  # pyright: ignore[reportAttributeAccessIssue]  # ty:ignore[unresolved-attribute]
+requests.packages.urllib3.disable_warnings()  # ty: ignore[missing-attribute]
 MAX_RETRIES = 2
 RETRY_SIZE = 2048
 SLEEP_TIME = 1.0
-with open("config.json", encoding="utf-8") as fp:  # ruff:ignore[builtin-open]
+with open("config.json", encoding="utf-8") as fp:  # ruff: ignore[builtin-open]
     config = json.load(fp)
 del fp
-UA: str = config["ua"]
+UA = config["ua"]
 AE = config["ae"]
 
 
@@ -62,14 +62,14 @@ def _get_danmaku(vp: _VideoPart, duration: float, session: requests.Session) -> 
     seg = math.ceil(duration / 360) + 1
     danmakus: list[bytes] = []
     HEADERS = {
-        "Accept-Encoding": AE,
+        **AE,
         "Accept": "application/json, text/plain, */*",
         "Connection": "keep-alive",
         # "Cookie" : "",
         "Host": "api.bilibili.com",
         "Origin": "https://www.bilibili.com",
         "Referer": f"https://www.bilibili.com/video/{vp.bvid}/",
-        "User-Agent": UA,
+        **UA,
     }
     for segment in range(seg):
         filename = f"[{vp.bvid}]_[{vp.cid}]_[Danmaku]_[{segment}].bin"
@@ -113,12 +113,12 @@ def _get_danmaku(vp: _VideoPart, duration: float, session: requests.Session) -> 
     return danmakus
 
 
-def _get_special_danmaku(vp: _VideoPart, spdm: dm_pb2.DmWebViewReply, session: requests.Session) -> list[bytes]:  # ty:ignore[unresolved-attribute]
+def _get_special_danmaku(vp: _VideoPart, spdm: dm_pb2.DmWebViewReply, session: requests.Session) -> list[bytes]:  # ty:ignore[missing-attribute]
     HEADERS = {
-        "Accept-Encoding": AE,
+        **AE,
         "Origin": "https://www.bilibili.com",
         "Referer": f"https://www.bilibili.com/{vp.bvid}",
-        "User-Agent": UA,
+        **UA,
         "Connection": "keep-alive",
     }
     bas_danmakus = []
@@ -135,27 +135,27 @@ def _main(video: _Video) -> None:
         return
     session = requests.Session()
     headers = {
-        "Accept-Encoding": AE,
+        **AE,
         "Origin": "https://www.bilibili.com",
         "Referer": f"https://www.bilibili.com/{video.bvid}",
-        "User-Agent": UA,
+        **UA,
         "Connection": "keep-alive",
     }
     # video_info_0 = _get_json(video, session)
     # ================================ 视频信息1
-    video_info_1: dict = _downloader(f"https://api.bilibili.com/x/web-interface/view?bvid={video.bvid}", headers, session, _json=True)  # pyright: ignore[reportAssignmentType]  # ty:ignore[invalid-assignment]
+    video_info_1: dict = _downloader(f"https://api.bilibili.com/x/web-interface/view?bvid={video.bvid}", headers, session, _json=True)  # ty:ignore[invalid-assignment]
     with contextlib.suppress(KeyError):
         video_info_1["data"]["ugc_season"]["sections"] = []
     write_file(f"[{video.bvid}]_[0]_[Video]_[INFO].json", video_info_1)
     # ================================ 视频信息2
-    video_info_2: dict = _downloader(f"https://api.bilibili.com/x/web-interface/view/detail?bvid={video.bvid}", headers, session, _json=True)  # pyright: ignore[reportAssignmentType]  # ty:ignore[invalid-assignment]
+    video_info_2: dict = _downloader(f"https://api.bilibili.com/x/web-interface/view/detail?bvid={video.bvid}", headers, session, _json=True)  # ty:ignore[invalid-assignment]
     video_info_2["data"]["Related"] = []
     video_info_2["data"]["Reply"]["replies"] = []
     with contextlib.suppress(KeyError):
         video_info_2["data"]["View"]["ugc_season"]["sections"] = []
     write_file(f"[{video.bvid}]_[0]_[Video]_[INFO_2].json", video_info_2)
     # ================================ 视频信息3
-    video_info_3: dict = _downloader("https://api.bilibili.com/x/web-interface/wbi/view?" + gen_w_rid({"aid": video.avid_n}), headers, session, _json=True)  # pyright: ignore[reportAssignmentType, reportArgumentType]  # ty:ignore[invalid-assignment, invalid-argument-type]
+    video_info_3: dict = _downloader("https://api.bilibili.com/x/web-interface/wbi/view?" + gen_w_rid({"aid": video.avid_n}), headers, session, _json=True)  # ty:ignore[invalid-assignment, invalid-argument-type]
     write_file(f"[{video.bvid}]_[0]_[Video]_[INFO_3].json", video_info_3)
     # ================================ 加载
     json_info: dict = video_info_1["data"]
@@ -180,14 +180,14 @@ def _main(video: _Video) -> None:
         v_url = f"https://api.bilibili.com/x/v2/dm/web/view?type=1&oid={vp.cid}&pid={vp.avid_n}&duration={this['duration']}"
         extra_info_proto_binary = _downloader(v_url, headers, session)
         write_file(f"[{video.bvid}]_[{vp.cid}]_[BAS]_[INFO].bin", extra_info_proto_binary)
-        extra_info_proto = dm_pb2.DmWebViewReply()  # ty:ignore[unresolved-attribute]
+        extra_info_proto = dm_pb2.DmWebViewReply()  # ty:ignore[missing-attribute]
         extra_info_proto.ParseFromString(extra_info_proto_binary)
         # extra_info_json = MessageToDict(extra_info_proto)
         danmaku_binary_list = _get_danmaku(vp, this["duration"], session)
         danmaku_list = []
         danmakuColorful_list = []
         for dm_bin in danmaku_binary_list:
-            dms = dm_pb2.DmSegMobileReply()  # ty:ignore[unresolved-attribute]
+            dms = dm_pb2.DmSegMobileReply()  # ty:ignore[missing-attribute]
             dms.ParseFromString(dm_bin)
             dms_j = MessageToDict(dms)
             danmaku_list += dms_j["elems"]

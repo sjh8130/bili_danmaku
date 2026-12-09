@@ -8,7 +8,7 @@ from tqdm import tqdm
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 result: dict[str, dict[str, dict[str, Any]]] = {}
 SW1: bool = False
@@ -16,7 +16,7 @@ SW2: bool = False
 SW3: bool = False
 try:
     with Path("livedm_keys_not_interest.json").open(encoding="utf-8") as fp:
-        _D1: dict[str, list[str]] = simdjson.load(fp)
+        _D1: dict[str, list[str]] = simdjson.load(fp)  # ty: ignore[invalid-assignment]
 except FileNotFoundError:
     pass
 else:
@@ -41,7 +41,7 @@ def _a(cmd: str, item: int | str | list[Any] | dict[str, Any] | bool | None, tk:
     fk: str = f"{cmd}{tk}"
     typ: str = type(item).__name__
     if SW3 and fk in STR_LIST:
-        item = simdjson.loads(item)  # pyright: ignore[reportArgumentType]  # ty:ignore[invalid-argument-type]
+        item = simdjson.loads(item)  # ty:ignore[invalid-argument-type, invalid-assignment]
         typ = "str_dict"
     if result.get(fk) is None:
         result[fk] = {"type": {}}
@@ -77,9 +77,9 @@ def p_main(in_path: Path) -> dict[str, Any]:
             try:
                 lp = line.find("{")
                 if lp:
-                    item: dict = simdjson.loads(line[lp:])
+                    item: dict = simdjson.loads(line[lp:])  # ty: ignore[invalid-assignment]
                 else:
-                    item: dict = simdjson.loads(line)
+                    item: dict = simdjson.loads(line)  # ty: ignore[invalid-assignment]
                 # item: dict = simdjson.loads(line[line.find("{") :])
             except Exception:  # ruff:ignore[try-except-continue]
                 continue

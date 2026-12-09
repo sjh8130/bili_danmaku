@@ -10,7 +10,7 @@ from tqdm import tqdm
 try:
     import simdjson
 except ImportError:
-    simdjson = json  # ty:ignore[invalid-assignment]
+    simdjson = json
 
 
 class one_diff(TypedDict):
@@ -70,7 +70,7 @@ def _main(in_paths: list[str]) -> None:
                 else:
                     continue
                 try:
-                    l_line: dict[str, Any] = simdjson.loads(line[left_pos:])
+                    l_line: dict[str, Any] = simdjson.loads(line[left_pos:])  # ty: ignore[invalid-assignment]
                 except json.JSONDecodeError as e:
                     print(lineno)
                     print(e)
